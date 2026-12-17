@@ -1117,6 +1117,7 @@ if (!window.LingzhuAI) {
         <span class="newbest" id="overNew" style="display:none;">刷新个人纪录</span>
         <div class="ai-line" id="overAi"><span class="ai-badge">AI生成</span>正在生成战局复盘...</div>
         <div id="overDpsBox" style="width:100%;margin:4px 0 8px;display:flex;flex-direction:column;gap:6px;"></div>
+        <div id="overGrowthViz" style="width:100%;margin:2px 0 10px;"></div>
         <div style="font-size:13.5px;margin-bottom:10px;color:var(--ink);">本局收获灵币 <b class="tab" id="overGold" style="color:var(--gold-bright);font-size:21px;">0</b></div>
         <div class="lobby-actions">
           <div class="over-claim-grid">
@@ -1128,6 +1129,7 @@ if (!window.LingzhuAI) {
             <button class="big-btn ad" id="reviveBtn" style="flex:1;" onclick="adRevive()">模拟广告复活（满血+清屏）</button>
             <button class="big-btn ghost" style="flex:1;" onclick="openShare()">生成战绩海报</button>
           </div>
+          <button class="big-btn ghost" id="overFunnelBtn" type="button" onclick="openOverFunnelDrawer()" style="width:100%;height:34px;font-size:12.5px;">核验商业化五级漏斗（保留本局战报）</button>
           <div class="over-ad-note">免费领取无门槛；所有激励视频均为自愿触发的本地模拟演示</div>
         </div>
       </div>
@@ -1287,6 +1289,21 @@ if (!window.LingzhuAI) {
         <div class="bt"><div class="k" id="kLabel4">裂变 / 留存口径</div><div class="v tab" id="kVal4" style="font-size:13px;color:var(--jade);">-</div></div>
       </div>
       <div class="runbox" id="trialMetrics" style="font-size:12px;line-height:1.58;"></div>
+      <div class="ucard" id="funnelCard" style="padding:10px 12px;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span class="sec-t" style="color:var(--gold-bright);">五级商业化转化漏斗（实测行为计数 · 非真实流水）</span>
+          <select id="funnelPlacementFilter" aria-label="按广告触点筛选漏斗" onchange="renderCommercialFunnel()" style="background:rgba(10,24,29,.95);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 7px;font-size:11.5px;">
+            <option value="all">全部 5 个激励触点</option>
+            <option value="blessing">开局神佑</option>
+            <option value="draft_all">神通全收</option>
+            <option value="revive">满血净化复活</option>
+            <option value="double_gold">灵币翻倍</option>
+            <option value="daily_retry">每日再战</option>
+          </select>
+        </div>
+        <div id="funnelBars" style="display:flex;flex-direction:column;gap:6px;"></div>
+        <div id="cohortSplitBox" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-top:6px;border-top:1px solid rgba(229,193,108,0.16);font-size:11.5px;"></div>
+      </div>
       <table class="pl"><thead><tr><th>触点</th><th>展示</th><th>取消</th><th>完播</th><th>复玩</th></tr></thead><tbody id="plBody"></tbody></table>
       <button class="buy" style="height:36px;background:linear-gradient(180deg,#ffe58a,#f5a524);color:#1a1300;" onclick="openSandbox()">打开假设参数敏感度沙盘</button>
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -1554,9 +1571,7 @@ function readStaticDailyBoard(dateKey) {
   try {
     const raw = JSON.parse(localStorage.getItem(STATIC_BOARD_KEY) || '{}');
     return Array.isArray(raw[dateKey]) ? raw[dateKey] : [];
-  } catch (e) {
-    return [];
-  }
+  } catch (e) { return []; }
 }
 function saveStaticDailyEntry(dateKey, entry) {
   try {
@@ -1634,8 +1649,11 @@ function setJudgeScope(scope) {
 async function refreshServerJudgeMetrics() {
   if (STATIC_STANDALONE) {
     serverSummary = null;
-    $('trialMetrics').textContent = '当前为纯静态在线试玩版，已自动切换为本机实时行为归因计数（零后端依赖）。';
+    judgeScope = 'local';
+    $('scopeLocalBtn')?.classList.add('on');
+    $('scopeServerBtn')?.classList.remove('on');
     renderTrialMetrics();
+    $('trialMetrics').textContent = '当前为纯静态在线试玩版，已自动展示本机实时行为归因与五级漏斗（零后端依赖，actual_ad_revenue_rmb = null）。';
     return;
   }
   try {
@@ -1682,6 +1700,78 @@ function renderTrialMetrics() {
       + `假设参数演算（非实测收入）：若按 eCPM ¥40 假设折算单会话约 ¥${(perCapAd * 0.04).toFixed(3)}（actual_ad_revenue_rmb = null）`;
   }
   renderPlacementTable();
+  renderCommercialFunnel();
+}
+function renderCommercialFunnel() {
+  const barsEl = $('funnelBars');
+  const cohortEl = $('cohortSplitBox');
+  if (!barsEl || !cohortEl) return;
+  const sel = $('funnelPlacementFilter')?.value || 'all';
+  const useSrv = judgeScope === 'server' && serverSummary;
+  const tr = meta.meta?.trial || {};
+
+  let sessions = 0, validPlays = 0, imp = 0, comp = 0, rew = 0;
+  if (useSrv) {
+    sessions = Number(serverSummary.sessions || 0);
+    validPlays = Number(serverSummary.runs_started || 0);
+    if (sel === 'all') {
+      imp = Number(serverSummary.ads?.impressions || 0);
+      comp = Number(serverSummary.ads?.completed ?? serverSummary.ads?.completes ?? 0);
+      rew = Number(serverSummary.ads?.rewards || 0);
+    } else {
+      const hit = (serverSummary.ads?.by_placement || []).find(p => p.placement === sel) || {};
+      imp = Number(hit.impressions ?? hit.imp ?? 0);
+      comp = Number(hit.completes ?? hit.completed ?? hit.comp ?? 0);
+      rew = Number(hit.rewards ?? hit.reward ?? 0);
+    }
+  } else {
+    sessions = Math.max(1, Number(tr.sessions || 0));
+    validPlays = Number(tr.runsStarted || 0);
+    if (sel === 'all') {
+      imp = Number(tr.adImpressions || 0);
+      comp = Number(tr.adCompletes || 0);
+      rew = Number(tr.adRewards || 0);
+    } else {
+      const slot = (tr.byPlacement || {})[sel] || {};
+      imp = Number(slot.imp || 0);
+      comp = Number(slot.comp || 0);
+      rew = Number(slot.reward || 0);
+    }
+  }
+
+  const base = Math.max(1, sessions, validPlays, imp);
+  const pctStr = (num, den) => (den > 0 ? `${Math.min(100, Math.round((num / den) * 100))}%` : '--');
+  const stages = [
+    { label: '① 进入会话', val: sessions, rate: '100%', col: '#67d8d0' },
+    { label: '② 有效开局', val: validPlays, rate: pctStr(validPlays, sessions), col: '#52d1a2' },
+    { label: '③ 主动观看', val: imp, rate: pctStr(imp, validPlays), col: '#e5c16c' },
+    { label: '④ 5秒完播', val: comp, rate: pctStr(comp, imp), col: '#f59e0b' },
+    { label: '⑤ 核销到账', val: rew, rate: pctStr(rew, comp), col: '#34d399' }
+  ];
+  barsEl.innerHTML = stages.map(s => {
+    const w = s.val > 0 ? Math.max(6, Math.min(100, Math.round((s.val / base) * 100))) : 0;
+    return `<div style="display:grid;grid-template-columns:72px minmax(0,1fr) 74px;align-items:center;gap:6px;font-size:11.5px;">
+      <span style="color:var(--sub);white-space:nowrap;">${s.label}</span>
+      <div style="height:8px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;border:1px solid rgba(255,255,255,0.06);">
+        <div style="width:${w}%;height:100%;background:${s.col};border-radius:999px;transition:width .35s cubic-bezier(.22,1,.36,1);"></div>
+      </div>
+      <span class="tab" style="text-align:right;color:${s.val ? s.col : 'var(--muted)'};font-weight:700;white-space:nowrap;">${s.val} (${s.rate})</span>
+    </div>`;
+  }).join('');
+
+  const d1Pct = useSrv && serverSummary.cohort_rollup?.d1_rate_pct != null ? `${serverSummary.cohort_rollup.d1_rate_pct}%` : '--';
+  const d7Pct = useSrv && serverSummary.cohort_rollup?.d7_rate_pct != null ? `${serverSummary.cohort_rollup.d7_rate_pct}%` : '--';
+  const perCap = sessions > 0 ? (comp / sessions) : 0;
+  const estRev = comp > 0 ? `¥${(perCap * 0.04).toFixed(3)}` : '--';
+  cohortEl.innerHTML = `
+    <div style="background:rgba(16,38,44,0.8);border:1px solid rgba(82,209,162,0.28);border-radius:8px;padding:7px 8px;">
+      <div style="color:var(--jade);font-weight:800;margin-bottom:3px;">实测口径（非假设）</div>
+      <div style="color:var(--sub);line-height:1.5;">D1 / D7 留存：<b class="tab" style="color:var(--ink);">${d1Pct} / ${d7Pct}</b><br/>真实广告收入：<b class="tab" style="color:var(--ink);">null</b></div>
+    </div>
+    <div style="background:rgba(38,28,12,0.72);border:1px solid rgba(229,193,108,0.3);border-radius:8px;padding:7px 8px;">
+      <div style="color:var(--gold-bright);font-weight:800;margin-bottom:3px;">假设测算（eCPM ¥40 · 非真实收入）</div>
+      <div style="color:var(--sub);line-height:1.5;">模拟人均完播：<b class="tab" style="color:var(--ink);">${sessions ? perCap.toFixed(2) : '--'}</b><br/>假设折算单会话：<b class="tab" style="color:var(--gold-bright);">${estRev}</b></div>
+    </div>`;
 }
 function renderPlacementTable() {
   const names = { blessing: '开局神佑', draft_all: '神通全收', revive: '满血净化复活', double_gold: '灵币翻倍', daily_retry: '每日再战' };
@@ -2036,19 +2126,19 @@ function startRun(mode = 'endless') {
   if (isDaily) {
     const activeRun = run;
     if (STATIC_STANDALONE) {
-      activeRun.dailyRunToken = 'static_local_' + Date.now();
+      activeRun.dailyRunToken = 'static-local-' + Date.now();
     } else {
-      fetch('/api/game/daily-start', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ player_id: ensurePlayerId(), challenge_date: cDate, rules: DAILY_RULES, source_channel: SOURCE_CHANNEL })
-      }).then(async r => {
-        const d = await r.json().catch(() => ({}));
-        if (r.ok && d.run_token) activeRun.dailyRunToken = d.run_token;
-        else activeRun.dailyTokenError = d.error || ('HTTP ' + r.status);
-      }).catch(() => {
-        activeRun.dailyTokenError = '榜单服务未启动（本局仅记本机成绩，无法上服务端榜）';
-      });
+    fetch('/api/game/daily-start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ player_id: ensurePlayerId(), challenge_date: cDate, rules: DAILY_RULES, source_channel: SOURCE_CHANNEL })
+    }).then(async r => {
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.run_token) activeRun.dailyRunToken = d.run_token;
+      else activeRun.dailyTokenError = d.error || ('HTTP ' + r.status);
+    }).catch(() => {
+      activeRun.dailyTokenError = '榜单服务未启动（本局仅记本机成绩，无法上服务端榜）';
+    });
     }
   }
   enemies = []; eBullets = []; pBullets = []; gems = []; arenaProps = []; chests = []; orbTrails = [];
@@ -2370,6 +2460,9 @@ function damageEnemy(e, dmg, crit = false, src = 'other') {
     }
     fx.rings.push({ x: e.x, y: e.y, r: 6, max: e.r * 2.5, life: 1, c: e.c1 });
     addSparkBurst(e.x, e.y, e.c1, e.elite ? 14 : 9);
+    if (e.elite && e.kind !== 'boss' && !reducedEffects.matches) {
+      run.hitStopT = Math.max(run.hitStopT || 0, 0.028);
+    }
     if (e.kind === 'bomber' && !e._exploded) {
       e._exploded = true;
       fx.rings.push({ x: e.x, y: e.y, r: 12, max: 96, life: 1, c: '#fb7185' });
@@ -2716,6 +2809,7 @@ function triggerDash() {
 
   if (isPerfect && !run.isPractice) {
     run.slowMoT = 0.34;
+    if (!reducedEffects.matches) run.hitStopT = Math.max(run.hitStopT || 0, 0.032);
     run.perfectFlash = 1.0;
     player.ultCharge = Math.min(100, player.ultCharge + 18);
     player.hp = Math.min(player.maxHp, player.hp + 8);
@@ -3082,7 +3176,8 @@ function gameOver() {
   $('ctrl').classList.remove('show');
   const score = run.wave;
   run.wallElapsedSec = Math.max(run.time, (performance.now() - (run.startedAtMs || performance.now())) / 1000);
-  const isNew = score > (run.isDaily ? meta.daily.best : meta.best);
+  run._prevBestWave = Number(run.isDaily ? (meta.daily?.best || 0) : (meta.best || 0)) || 0;
+  const isNew = score > run._prevBestWave;
   if (run.isDaily) {
     if (score > meta.daily.best) meta.daily.best = score;
     submitDailyScoreToServer(run);
@@ -3141,6 +3236,7 @@ function renderOverDpsBreakdown() {
   const total = entries.reduce((s, x) => s + x.dmg, 0);
   if (!total) {
     box.innerHTML = '<div style="font-size:11.5px;color:var(--sub);text-align:center;">本局暂未统计到法宝输出伤害</div>';
+    renderOverGrowthSummary();
     return;
   }
   box.innerHTML = `<div style="font-size:11.5px;color:var(--gold-bright);font-weight:800;display:flex;justify-content:space-between;margin-bottom:2px;"><span>本局法宝输出占比</span><span class="tab">总伤 ${total}</span></div>` +
@@ -3153,6 +3249,40 @@ function renderOverDpsBreakdown() {
         <span class="tab" style="width:68px;text-align:right;font-weight:800;color:${x.c};">${x.dmg} (${pct}%)</span>
       </div>`;
     }).join('');
+  renderOverGrowthSummary();
+}
+
+function renderOverGrowthSummary() {
+  const el = $('overGrowthViz');
+  if (!el || !run) return;
+  const curWave = Math.max(0, Number(run.wave) || 0);
+  const prevBest = Math.max(0, Number(run._prevBestWave) || 0);
+  const refBest = Math.max(1, prevBest || curWave);
+  const wavePct = Math.max(0, Math.min(100, Number.isFinite(curWave / refBest) ? Math.round((curWave / refBest) * 100) : 0));
+  const bestLabel = prevBest === 0
+    ? `首局定标 · 第 ${curWave} 波`
+    : (curWave > prevBest ? `超越前纪录 (原第 ${prevBest} 波 → ${curWave} 波)` : `第 ${curWave} 波 / 历史最佳 ${prevBest} 波 (${wavePct}%)`);
+  const safeKills = Math.max(0, Number(run.kills) || 0);
+  const safeTime = Math.max(0, Number(run.time) || 0);
+  const kpm = safeTime >= 5 ? Math.round((safeKills / safeTime) * 60) : safeKills;
+  const skillLevels = Object.values(run.skills || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+  const evolvedCount = SKILLS.filter(s => s.evoName && _isSkillEvolved(s.id, run.skills || {})).length;
+  el.innerHTML = `
+    <div style="background:rgba(12,27,32,0.86);border:1px solid rgba(229,193,108,0.28);border-radius:10px;padding:8px 10px;text-align:left;">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;margin-bottom:5px;gap:6px;flex-wrap:wrap;">
+        <span style="color:var(--gold-bright);font-weight:800;">局后成长战报 · 个人最佳对比</span>
+        <span class="tab" style="color:var(--cyan);font-weight:700;">${bestLabel}</span>
+      </div>
+      <svg viewBox="0 0 320 12" width="100%" height="12" aria-label="波次个人最佳对比条" style="display:block;margin-bottom:6px;">
+        <rect x="0" y="2" width="320" height="8" rx="4" fill="rgba(255,255,255,0.09)"/>
+        <rect x="0" y="2" width="${Math.max(0, Math.min(320, Math.round(3.2 * wavePct)))}" height="8" rx="4" fill="#52d1a2"/>
+      </svg>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:11px;color:var(--sub);">
+        <div>斩妖效率：<b class="tab" style="color:var(--ink);">${kpm}/分</b></div>
+        <div>神通层数：<b class="tab" style="color:var(--gold-bright);">${skillLevels} 级</b></div>
+        <div>超武觉醒：<b class="tab" style="color:var(--jade);">${evolvedCount} 件</b></div>
+      </div>
+    </div>`;
 }
 
 function buildActionableReview(settledRun) {
@@ -3345,23 +3475,23 @@ async function adFinish() {
   let grantId = 'offline_local_sim';
   let grantMode = STATIC_STANDALONE ? 'static_local_sim' : 'server_verified';
   if (!STATIC_STANDALONE) {
-    try {
-      const r = await fetch('/api/game/ad-grant', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ player_id: ensurePlayerId(), placement, ad_nonce: adNonce, watch_ms: watchMs })
-      });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) {
-        adState = null;
-        $('adModal').classList.remove('show');
-        alert(d.error || '服务端模拟激励核销未通过，未发放奖励。');
-        return;
-      }
-      grantId = d.grant_id || grantId;
-    } catch (e) {
-      grantMode = 'offline_local_fallback';
+  try {
+    const r = await fetch('/api/game/ad-grant', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ player_id: ensurePlayerId(), placement, ad_nonce: adNonce, watch_ms: watchMs })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      adState = null;
+      $('adModal').classList.remove('show');
+      alert(d.error || '服务端模拟激励核销未通过，未发放奖励。');
+      return;
     }
+    grantId = d.grant_id || grantId;
+  } catch (e) {
+    grantMode = 'offline_local_fallback';
+  }
   }
   refreshDaily();
   meta.adQuota.count = (meta.adQuota.count || 0) + 1;
@@ -3943,8 +4073,8 @@ function stepGame(dt) {
               });
             }
           } else if (run.biome.id === 'star') {
-            // 太虚噬星兽：蓄力旋转十字星光激光扫射！
-            bossBeams.push({ boss: e, ang: Math.atan2(dy, dx), warnT: 0.95, fireT: 1.35, rotSpd: enraged ? 0.95 : 0.65 });
+            // 太虚噬星兽：蓄力旋转十字朱砂赤金玄纹射线扫射！
+            bossBeams.push({ boss: e, ang: Math.atan2(dy, dx), warnT: 0.95, maxWarnT: 0.95, fireT: 1.35, rotSpd: enraged ? 0.95 : 0.65 });
           } else {
             // 青冥妖剑尊：高密追踪扇形剑气齐射！
             const baseA = Math.atan2(dy, dx);
@@ -4585,17 +4715,30 @@ function drawGame() {
   bossBeams.forEach(beam => {
     if (!beam.boss) return;
     ctx.save(); ctx.translate(beam.boss.x, beam.boss.y);
+    if (beam.warnT > 0) {
+      const wProg = clamp(1 - beam.warnT / (beam.maxWarnT || 0.95), 0, 1);
+      const shrinkR = Math.max(14, (beam.boss.r + 36) * (1 - wProg * 0.55));
+      ctx.strokeStyle = 'rgba(253, 230, 138, 0.85)'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(0, 0, shrinkR, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(179, 58, 43, 0.72)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, beam.boss.r + 14, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * wProg); ctx.stroke();
+    }
     for (let k = 0; k < 4; k++) {
       const ba = beam.ang + (Math.PI / 2) * k;
       ctx.save(); ctx.rotate(ba);
       if (beam.warnT > 0) {
-        ctx.strokeStyle = 'rgba(244, 63, 94, 0.78)'; ctx.lineWidth = 2.5; ctx.setLineDash([8, 6]);
+        // 预警态：细虚线轨迹 + 末端菱形箭头（形态与释放态严格区分，不单靠色彩）
+        ctx.strokeStyle = 'rgba(179, 58, 43, 0.82)'; ctx.lineWidth = 2.2; ctx.setLineDash([8, 6]);
         ctx.beginPath(); ctx.moveTo(24, 0); ctx.lineTo(380, 0); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath(); ctx.moveTo(380, 0); ctx.lineTo(368, -5); ctx.lineTo(368, 5); ctx.closePath(); ctx.fill();
       } else {
-        ctx.strokeStyle = 'rgba(192, 132, 252, 0.45)'; ctx.lineWidth = 18;
+        // 释放态：宋韵朱砂 (#B33A2B) + 泥金实芯 (#fde68a) 玄纹光束（拒绝霓虹洋红）
+        ctx.strokeStyle = 'rgba(179, 58, 43, 0.42)'; ctx.lineWidth = 20; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(24, 0); ctx.lineTo(380, 0); ctx.stroke();
-        ctx.strokeStyle = '#e879f9'; ctx.lineWidth = 9; ctx.stroke();
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5; ctx.stroke();
+        ctx.strokeStyle = '#B33A2B'; ctx.lineWidth = 10.5; ctx.stroke();
+        ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 4.6; ctx.stroke();
+        ctx.strokeStyle = '#fffbeb'; ctx.lineWidth = 1.8; ctx.stroke();
       }
       ctx.restore();
     }
@@ -4684,12 +4827,41 @@ function drawGame() {
       if (art && art.drawFloatingSwordOrb) art.drawFloatingSwordOrb(ctx, ob.ox, ob.oy, ob.tang, evoOrb, skin, gameTime, ob.depthScale);
     } else if (it.kind === 'enemy') {
       const e = it.obj;
+      // Boss 破势易伤印记：直接绑定 e.openingT，脚下绘制青玉破势环与剩余倒计时弧
+      if (e.kind === 'boss' && e.hp > 0 && e.openingT > 0) {
+        const openMax = run.isPractice ? 4.5 : 3.0;
+        const openRatio = clamp(e.openingT / openMax, 0, 1);
+        ctx.save();
+        ctx.translate(e.x, e.y + e.r * 0.32);
+        ctx.strokeStyle = 'rgba(82, 209, 162, 0.28)';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.ellipse(0, 0, e.r * 1.48, e.r * 0.92, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#52d1a2';
+        ctx.lineWidth = 4; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.ellipse(0, 0, e.r * 1.48, e.r * 0.92, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * openRatio); ctx.stroke();
+        ctx.strokeStyle = '#e5c16c';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.ellipse(0, 0, e.r * 1.24, e.r * 0.76, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
       if (art && art.drawMonsterRig) {
         art.drawMonsterRig(ctx, e, gameTime, player, bm.id);
       } else if (art && art.getMonsterSprite) {
         if (e.kind === 'boss' && art.drawBossPhase2Aura) art.drawBossPhase2Aura(ctx, e, gameTime);
         const sp = art.getMonsterSprite(e.kind, e.hit > 0.28);
         if (sp) ctx.drawImage(sp, e.x - e.r * 1.9, e.y - e.r * 1.9, e.r * 3.8, e.r * 3.8);
+      }
+      if (e.kind === 'boss' && e.hp > 0 && e.openingT > 0) {
+        ctx.save();
+        ctx.font = '800 12px "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = 'rgba(7, 20, 24, 0.92)';
+        const openTag = `◆ 破势 +35% (${e.openingT.toFixed(1)}s)`;
+        ctx.strokeText(openTag, e.x, e.y - e.r * 2.1 - 10);
+        ctx.fillStyle = '#86efac';
+        ctx.fillText(openTag, e.x, e.y - e.r * 2.1 - 10);
+        ctx.restore();
       }
       if (e.bounty) {
         ctx.save();
@@ -4817,9 +4989,28 @@ function drawGame() {
   });
   fx.rings.forEach(r => { ctx.save(); ctx.globalAlpha = Math.max(0, r.life); ctx.strokeStyle = r.c; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); });
   (fx.sparks || []).forEach(sp => {
-    ctx.save(); ctx.globalAlpha = Math.max(0, sp.life); ctx.fillStyle = sp.c;
-    const sz = (sp.sz || 2.5) * sp.life + 1;
-    ctx.fillRect(sp.x - sz / 2, sp.y - sz / 2, sz, sz);
+    const life = Math.max(0, sp.life);
+    if (life <= 0.02) return;
+    ctx.save();
+    ctx.globalAlpha = life;
+    const spd = Math.hypot(sp.vx || 0, sp.vy || 0);
+    const sz = (sp.sz || 2.5) * life + 0.9;
+    if (spd >= 35 && !reducedEffects.matches) {
+      const len = Math.min(16, spd * 0.045 * life + 3.5);
+      const nx = (sp.vx || 0) / spd, ny = (sp.vy || 0) / spd;
+      ctx.strokeStyle = sp.c;
+      ctx.lineWidth = Math.max(1.2, sz * 0.65);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(sp.x, sp.y);
+      ctx.lineTo(sp.x - nx * len, sp.y - ny * len);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = sp.c;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sz * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   });
   fx.arcs.forEach(a => {
@@ -5151,6 +5342,15 @@ function openSideDrawer(id = 'shop') {
   if (id === 'share') loadDailyLeaderboard();
   if (id === 'judge') renderTrialMetrics();
 }
+function openOverFunnelDrawer() {
+  openSideDrawer('judge');
+  requestAnimationFrame(() => {
+    const card = $('funnelCard');
+    if (card && typeof card.scrollIntoView === 'function') {
+      card.scrollIntoView({ behavior: reducedEffects.matches ? 'auto' : 'smooth', block: 'center' });
+    }
+  });
+}
 function closeSideDrawer() { $('sideDrawer').classList.remove('open'); $('sideBackdrop').classList.remove('show'); }
 function switchPane(id, btn, instant) {
   document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('on'));
@@ -5246,29 +5446,15 @@ async function loadDailyLeaderboard() {
     statusEl.textContent = `静态在线版 · 本机今日榜（共 ${rows.length} 条记录）`;
     tbody.replaceChildren();
     if (!rows.length) {
-      const tr = document.createElement('tr');
-      const td = document.createElement('td');
-      td.colSpan = 5;
-      td.style.color = 'var(--muted)';
+      const tr = document.createElement('tr'); const td = document.createElement('td');
+      td.colSpan = 5; td.style.color = 'var(--muted)';
       td.textContent = '今日尚无试炼战绩，开启「每日公平挑战」即可即时入榜！';
-      tr.appendChild(td);
-      tbody.appendChild(tr);
-      return;
+      tr.appendChild(td); tbody.appendChild(tr); return;
     }
     rows.slice(0, 8).forEach((e, i) => {
       const tr = document.createElement('tr');
-      const cells = [
-        `#${i + 1}`,
-        String(e.player_label || '游侠'),
-        `${Number(e.turn) || 0}波`,
-        `${Number(e.kills) || 0}只`,
-        `${Number(e.max_combo) || 0}连`
-      ];
-      cells.forEach((txt, idx) => {
-        const td = document.createElement('td');
-        if (idx >= 2) td.className = 'tab';
-        td.textContent = txt;
-        tr.appendChild(td);
+      [`#${i + 1}`, String(e.player_label || '游侠'), `${Number(e.turn) || 0}波`, `${Number(e.kills) || 0}只`, `${Number(e.max_combo) || 0}连`].forEach((txt, idx) => {
+        const td = document.createElement('td'); if (idx >= 2) td.className = 'tab'; td.textContent = txt; tr.appendChild(td);
       });
       tbody.appendChild(tr);
     });
@@ -5324,14 +5510,10 @@ async function submitDailyScoreToServer(settledRun) {
   const statusEl = $('dailyRankStatus');
   if (STATIC_STANDALONE) {
     saveStaticDailyEntry(settledRun.challengeDate || dailyDate(), {
-      player_label: meta.meta.nick || '剑仙',
-      turn: settledRun.wave,
-      kills: settledRun.kills,
-      max_combo: settledRun.maxComboStreak || 0,
-      duration_sec: Number((settledRun.wallElapsedSec || settledRun.time || 0).toFixed(1))
+      player_label: meta.meta.nick || '剑仙', turn: settledRun.wave, kills: settledRun.kills,
+      max_combo: settledRun.maxComboStreak || 0, duration_sec: Number((settledRun.wallElapsedSec || settledRun.time || 0).toFixed(1))
     });
-    loadDailyLeaderboard();
-    return;
+    loadDailyLeaderboard(); return;
   }
   if (!settledRun.dailyRunToken) {
     if (statusEl) {
