@@ -1294,14 +1294,14 @@
     ctx.save();
     const pulse = 0.72 + 0.28 * Math.sin(t * 9);
     const rad = ctx.createRadialGradient(0, -18, 12, 0, -18, e.r + 58);
-    rad.addColorStop(0, 'rgba(217, 70, 239, 0.46)');
-    rad.addColorStop(0.55, 'rgba(225, 29, 72, 0.26)');
-    rad.addColorStop(1, 'rgba(225, 29, 72, 0)');
+    rad.addColorStop(0, 'rgba(179, 58, 43, 0.50)');
+    rad.addColorStop(0.55, 'rgba(229, 193, 108, 0.24)');
+    rad.addColorStop(1, 'rgba(179, 58, 43, 0)');
     ctx.fillStyle = rad; ctx.beginPath(); ctx.arc(0, -18, e.r + 58, 0, Math.PI * 2); ctx.fill();
     ctx.translate(0, 14);
     ctx.scale(1, 0.46);
     ctx.rotate(t * 2.2);
-    ctx.strokeStyle = `rgba(244, 114, 182, ${pulse})`;
+    ctx.strokeStyle = `rgba(248, 227, 166, ${pulse})`;
     ctx.lineWidth = 3; ctx.setLineDash([12, 7]);
     ctx.beginPath(); ctx.arc(0, 0, e.r + 38, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);

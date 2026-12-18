@@ -962,6 +962,3472 @@ if (!window.LingzhuAI) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
 </style>
+<style id="stepcanvas-visual-upgrade">
+/* ============================================================
+   STEPCANVAS · 灵珠幸存者：幻境突围
+   Visual Upgrade / 宋韵青绿重彩 · 墨玉泥金
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   01. 设计令牌
+   ------------------------------------------------------------ */
+:root {
+    --sc-ink: #071114;
+    --sc-jade: #52d1a2;
+    --sc-paper: #f4f2ea;
+    --sc-gold: #e5c16c;
+    --sc-seal: #B33A2B;
+
+    --sc-ink-98: rgba(7, 17, 20, .98);
+    --sc-ink-90: rgba(7, 17, 20, .90);
+    --sc-ink-76: rgba(7, 17, 20, .76);
+    --sc-ink-48: rgba(7, 17, 20, .48);
+    --sc-ink-18: rgba(7, 17, 20, .18);
+
+    --sc-paper-88: rgba(244, 242, 234, .88);
+    --sc-paper-68: rgba(244, 242, 234, .68);
+    --sc-paper-48: rgba(244, 242, 234, .48);
+
+    --sc-gold-70: rgba(229, 193, 108, .70);
+    --sc-gold-42: rgba(229, 193, 108, .42);
+    --sc-gold-24: rgba(229, 193, 108, .24);
+    --sc-gold-12: rgba(229, 193, 108, .12);
+    --sc-gold-06: rgba(229, 193, 108, .06);
+
+    --sc-jade-60: rgba(82, 209, 162, .60);
+    --sc-jade-26: rgba(82, 209, 162, .26);
+    --sc-jade-12: rgba(82, 209, 162, .12);
+
+    --sc-serif:
+        "Source Han Serif SC",
+        "Noto Serif CJK SC",
+        "Songti SC",
+        "STSong",
+        "SimSun",
+        serif;
+
+    --sc-sans:
+        "PingFang SC",
+        "Microsoft YaHei",
+        "Noto Sans CJK SC",
+        sans-serif;
+
+    --sc-ease: cubic-bezier(.22, 1, .36, 1);
+    --sc-ease-soft: cubic-bezier(.25, .46, .45, .94);
+    --sc-spring: cubic-bezier(.19, 1.18, .36, 1);
+
+    --sc-line:
+        linear-gradient(
+            90deg,
+            transparent,
+            rgba(229, 193, 108, .45) 18%,
+            rgba(229, 193, 108, .22) 76%,
+            transparent
+        );
+
+    --sc-topbar-h: 44px;
+    --sc-hud-h: 62px;
+    --sc-dock-h: 58px;
+
+    /*
+       桌面战场外围高度预算。
+       可根据实际顶栏、HUD、技能坞高度微调。
+    */
+    --sc-battle-chrome: 176px;
+}
+
+/* 局部盒模型，不污染游戏其他业务组件 */
+:where(
+    .topbar,
+    #lobby,
+    .battle-view,
+    #draft,
+    #over,
+    .drawer-head
+),
+:where(
+    .topbar,
+    #lobby,
+    .battle-view,
+    #draft,
+    #over,
+    .drawer-head
+) *,
+:where(
+    .topbar,
+    #lobby,
+    .battle-view,
+    #draft,
+    #over,
+    .drawer-head
+) *::before,
+:where(
+    .topbar,
+    #lobby,
+    .battle-view,
+    #draft,
+    #over,
+    .drawer-head
+) *::after {
+    box-sizing: border-box;
+}
+
+:where(
+    #lobby,
+    .battle-view,
+    #draft,
+    #over
+) :where(button, [role="button"]) {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+:where(
+    #lobby,
+    .battle-view,
+    #draft,
+    #over,
+    .topbar
+) :where(button, [role="button"], a):focus-visible {
+    outline: 2px solid var(--sc-gold);
+    outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------
+   02. 顶栏：墨玉悬阁
+   ------------------------------------------------------------ */
+.topbar {
+    min-width: 0;
+    min-height: var(--sc-topbar-h);
+    max-width: 100%;
+
+    padding-block: 6px;
+    padding-inline: clamp(12px, 2.2vw, 34px);
+
+    color: var(--sc-paper);
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(7, 17, 20, .96),
+            rgba(7, 17, 20, .82)
+        );
+
+    border: 0;
+    border-bottom: 1px solid var(--sc-gold-24);
+    border-radius: 0;
+
+    box-shadow:
+        inset 0 -1px 0 rgba(244, 242, 234, .035),
+        0 5px 24px rgba(7, 17, 20, .15);
+
+    -webkit-backdrop-filter: blur(14px) saturate(115%);
+    backdrop-filter: blur(14px) saturate(115%);
+
+    font-family: var(--sc-sans);
+    font-size: 12px;
+    letter-spacing: .045em;
+}
+
+.topbar > * {
+    min-width: 0;
+}
+
+.topbar :is(
+    .brand,
+    .top-brand,
+    .brand-name,
+    .topbar-title
+) {
+    align-items: center;
+    gap: 10px;
+
+    color: var(--sc-paper);
+
+    font-family: var(--sc-serif);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: .14em;
+}
+
+.topbar :is(
+    .brand-mark,
+    .brand-icon,
+    .seal
+) {
+    width: 26px;
+    height: 26px;
+
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 26px;
+
+    color: var(--sc-paper);
+    background: var(--sc-seal);
+
+    border: 1px solid rgba(244, 242, 234, .44);
+    outline: 1px solid rgba(179, 58, 43, .70);
+    outline-offset: 2px;
+    border-radius: 3px 2px 4px 2px;
+
+    font-family: var(--sc-serif);
+    font-size: 15px;
+    font-weight: 700;
+
+    rotate: -4deg;
+}
+
+/* 没有原生徽标时，补一枚朱砂小印 */
+.topbar
+:is(.brand, .top-brand):not(
+    :has(.brand-mark, .brand-icon, .seal, img, svg)
+)::before {
+    content: "灵";
+
+    display: inline-grid;
+    place-items: center;
+
+    width: 23px;
+    height: 23px;
+    margin-inline-end: 9px;
+
+    color: var(--sc-paper);
+    background: var(--sc-seal);
+
+    border: 1px solid rgba(244, 242, 234, .52);
+    border-radius: 3px 2px 3px 1px;
+
+    font: 700 15px/1 var(--sc-serif);
+    letter-spacing: 0;
+
+    vertical-align: middle;
+    rotate: -5deg;
+}
+
+.topbar button {
+    min-height: 30px;
+    padding: 5px 11px;
+
+    color: var(--sc-paper-88);
+    background: rgba(244, 242, 234, .035);
+
+    border: 1px solid var(--sc-gold-24);
+    border-radius: 4px;
+
+    font-family: var(--sc-sans);
+    font-size: 12px;
+
+    transition:
+        color .2s var(--sc-ease),
+        background-color .2s var(--sc-ease),
+        border-color .2s var(--sc-ease);
+}
+
+/* ------------------------------------------------------------
+   03. 大厅：取消盒子，重建山水画卷
+   ------------------------------------------------------------ */
+#lobby {
+    isolation: isolate;
+    min-width: 0;
+    max-width: 100%;
+
+    color: var(--sc-paper);
+    font-family: var(--sc-sans);
+
+    /*
+       不使用 background 简写。
+       保留现有秘境原画、动态换图及内联背景设置。
+    */
+    background-color: var(--sc-ink);
+}
+
+/* 氛围层位于原画之上、交互内容之下 */
+#lobby > #lobbyAtmoCanvas {
+    position: absolute;
+    inset: 0;
+
+    z-index: 0;
+
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+
+    margin: 0;
+    padding: 0;
+
+    pointer-events: none;
+    user-select: none;
+
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+
+    /*
+       左侧信息区自动衰减。
+       右侧透明度由 JS 再进行主体保护处理。
+    */
+    -webkit-mask-image:
+        linear-gradient(
+            90deg,
+            transparent 0%,
+            rgba(0, 0, 0, .06) 23%,
+            rgba(0, 0, 0, .46) 43%,
+            #000 63%,
+            #000 100%
+        );
+
+    mask-image:
+        linear-gradient(
+            90deg,
+            transparent 0%,
+            rgba(0, 0, 0, .06) 23%,
+            rgba(0, 0, 0, .46) 43%,
+            #000 63%,
+            #000 100%
+        );
+}
+
+#lobby > #lobbyAtmoCanvas[hidden] {
+    display: none;
+}
+
+#lobby .lobby-shell {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+
+    margin-inline: auto;
+    padding-block: clamp(18px, 3.4vh, 48px);
+    padding-inline: clamp(32px, 6.2vw, 116px);
+
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+/*
+   关键视觉设计：
+   不在左侧放一块黑色矩形，而是让松烟墨自然消散在山水之间。
+*/
+#lobby .lobby-shell::before {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+
+    pointer-events: none;
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(7, 17, 20, .94) 0%,
+            rgba(7, 17, 20, .87) 17%,
+            rgba(7, 17, 20, .70) 32%,
+            rgba(7, 17, 20, .39) 45%,
+            rgba(7, 17, 20, .12) 57%,
+            transparent 72%
+        ),
+        linear-gradient(
+            180deg,
+            rgba(7, 17, 20, .14),
+            transparent 27%,
+            transparent 72%,
+            rgba(7, 17, 20, .33)
+        );
+}
+
+/* 彻底拔掉原来的大黑框 */
+#lobby .lobby-panel {
+    position: relative;
+
+    width: min(100%, 490px);
+    max-width: 100%;
+    min-width: 0;
+
+    margin-inline: 0 auto;
+    padding: 0;
+
+    color: var(--sc-paper);
+
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    box-shadow: none;
+
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+
+    gap: clamp(9px, 1.45vh, 18px);
+}
+
+#lobby .lobby-panel > * {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* 小标题：金线、留白、细字距 */
+#lobby .lobby-panel :is(
+    .section-title,
+    .section-label,
+    .ql-title,
+    .ql-label,
+    .lobby-eyebrow,
+    .eyebrow
+) {
+    color: var(--sc-gold);
+
+    font-family: var(--sc-serif);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .18em;
+    line-height: 1.65;
+}
+
+/* ------------------------------------------------------------
+   04. 主标题：宣纸鎏金墨韵
+   ------------------------------------------------------------ */
+#lobby .logo {
+    position: relative;
+
+    width: fit-content;
+    max-width: 100%;
+
+    margin-block: 0 8px;
+    padding-inline-end: 36px;
+
+    color: var(--sc-paper);
+
+    font-family: var(--sc-serif);
+    font-size: clamp(40px, 5.05vw, 76px);
+    font-weight: 900;
+    line-height: 1.18;
+
+    letter-spacing: .065em;
+    text-wrap: balance;
+
+    text-shadow:
+        0 1px 0 rgba(229, 193, 108, .40),
+        0 3px 0 rgba(7, 17, 20, .48),
+        0 8px 24px rgba(7, 17, 20, .56);
+}
+
+/* 只在支持文字裁切的浏览器启用纸金渐变 */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    #lobby .logo:not(:has(img, svg)) {
+        background-image:
+            linear-gradient(
+                162deg,
+                var(--sc-paper) 9%,
+                var(--sc-paper) 45%,
+                var(--sc-gold) 86%,
+                var(--sc-paper) 100%
+            );
+
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+}
+
+#lobby .logo :is(
+    small,
+    .subtitle,
+    .sub,
+    .logo-sub
+) {
+    color: var(--sc-gold);
+    -webkit-text-fill-color: currentColor;
+
+    font-family: var(--sc-serif);
+    font-size: clamp(15px, 1.6vw, 22px);
+    font-weight: 600;
+    line-height: 1.55;
+    letter-spacing: .32em;
+
+    text-shadow: 0 2px 8px rgba(7, 17, 20, .56);
+}
+
+/* 竖排朱砂印章 */
+#lobby .logo:not(:has(.seal, .logo-seal))::after {
+    content: "幻境";
+
+    position: absolute;
+    inset-inline-end: 3px;
+    inset-block-start: .24em;
+
+    display: grid;
+    place-items: center;
+
+    width: 25px;
+    min-height: 48px;
+    padding: 5px 3px;
+
+    writing-mode: vertical-rl;
+
+    color: var(--sc-paper);
+    -webkit-text-fill-color: var(--sc-paper);
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(244, 242, 234, .08),
+            transparent 65%
+        ),
+        var(--sc-seal);
+
+    border: 1px solid rgba(244, 242, 234, .56);
+    outline: 1px solid rgba(179, 58, 43, .72);
+    outline-offset: 2px;
+
+    border-radius: 3px 2px 4px 2px;
+
+    font-family: var(--sc-serif);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .22em;
+    text-shadow: none;
+
+    rotate: 4deg;
+    pointer-events: none;
+}
+
+/* 说明文字保留清晰度，不依赖发光 */
+#lobby .lobby-panel :is(
+    .desc,
+    .intro,
+    .lobby-desc,
+    .tagline,
+    .sub-title
+) {
+    max-width: 40em;
+
+    color: var(--sc-paper-88);
+
+    font-family: var(--sc-serif);
+    font-size: clamp(13px, 1.14vw, 16px);
+    line-height: 1.85;
+    letter-spacing: .07em;
+
+    text-shadow: 0 2px 5px rgba(7, 17, 20, .72);
+}
+
+/* ------------------------------------------------------------
+   05. 玉简数显与备战条
+   ------------------------------------------------------------ */
+#lobby .stat-line {
+    min-width: 0;
+    max-width: 100%;
+
+    gap: clamp(12px, 1.8vw, 24px);
+    align-items: center;
+    flex-wrap: wrap;
+
+    margin-block: 8px 12px;
+    padding: 10px 0;
+
+    color: var(--sc-paper-68);
+
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+
+    font-family: var(--sc-sans);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+#lobby .stat-line > :is(
+    div,
+    span,
+    .stat,
+    .stat-item
+) {
+    min-width: 0;
+    padding-inline-start: 12px;
+
+    border: 0;
+    border-inline-start: 1px solid var(--sc-gold-42);
+
+    background: transparent;
+    box-shadow: none;
+}
+
+#lobby .stat-line :is(
+    strong,
+    b,
+    .value,
+    .num
+) {
+    color: var(--sc-paper);
+
+    font-family: var(--sc-serif);
+    font-size: clamp(18px, 1.8vw, 26px);
+    font-weight: 700;
+    line-height: 1.2;
+
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .035em;
+}
+
+#lobby :is(
+    .ql-panel,
+    .ql-setup,
+    .ql-config,
+    .loadout,
+    .lobby-config,
+    .prepare-panel
+) {
+    min-width: 0;
+    max-width: 100%;
+
+    padding: 13px 15px;
+
+    color: var(--sc-paper);
+
+    background:
+        linear-gradient(
+            108deg,
+            rgba(7, 17, 20, .56),
+            rgba(7, 17, 20, .20) 83%,
+            rgba(7, 17, 20, .06)
+        );
+
+    border: 0;
+    border-block: 1px solid var(--sc-gold-24);
+    border-radius: 3px;
+
+    box-shadow: inset 0 1px 0 rgba(244, 242, 234, .025);
+
+    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(7px);
+}
+
+/* ------------------------------------------------------------
+   06. 秘境选择：三幅山水小屏风
+   ------------------------------------------------------------ */
+#lobby :is(
+    .ql-biomes,
+    .ql-biome-grid,
+    .biome-grid,
+    .ql-biome-row
+) {
+    min-width: 0;
+    max-width: 100%;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+}
+
+/* 对现有三张秘境卡共同父容器的兼容 */
+#lobby .lobby-panel :has(> .ql-biome-card) {
+    min-width: 0;
+    max-width: 100%;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+}
+
+#lobby .ql-biome-card {
+    position: relative;
+    isolation: isolate;
+
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 76px;
+
+    padding: 9px 10px;
+
+    color: var(--sc-paper);
+
+    /*
+       不覆盖 background-image。
+       保留项目中每张秘境的独立缩略原画。
+    */
+    background-color: rgba(7, 17, 20, .65);
+    background-size: cover;
+    background-position: center;
+
+    border: 1px solid rgba(244, 242, 234, .18);
+    border-radius: 6px;
+
+    box-shadow:
+        inset 0 0 0 3px rgba(7, 17, 20, .18),
+        inset 0 -30px 25px -10px rgba(7, 17, 20, .68),
+        0 4px 10px rgba(7, 17, 20, .15);
+
+    font-family: var(--sc-serif);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+
+    text-shadow: 0 2px 4px rgba(7, 17, 20, .92);
+
+    transition:
+        translate .32s var(--sc-spring),
+        border-color .25s var(--sc-ease),
+        box-shadow .25s var(--sc-ease),
+        filter .25s var(--sc-ease);
+}
+
+#lobby .ql-biome-card img {
+    max-width: 100%;
+    object-fit: cover;
+}
+
+#lobby .ql-biome-card :is(
+    small,
+    .desc,
+    .biome-desc
+) {
+    color: var(--sc-paper-88);
+
+    font-family: var(--sc-sans);
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+#lobby .ql-biome-card:is(
+    .active,
+    .selected,
+    .is-selected,
+    .on,
+    .chosen,
+    [aria-pressed="true"],
+    [aria-selected="true"],
+    [data-active="true"]
+) {
+    color: var(--sc-gold);
+
+    border-color: var(--sc-gold);
+
+    outline: 1px solid var(--sc-gold-42);
+    outline-offset: 2px;
+
+    box-shadow:
+        inset 0 0 0 3px rgba(7, 17, 20, .42),
+        inset 0 0 0 4px rgba(229, 193, 108, .22),
+        inset 0 -34px 28px -12px rgba(7, 17, 20, .84),
+        0 5px 12px rgba(7, 17, 20, .24);
+}
+
+/* 流派玉简 */
+#lobby :is(
+    .ql-pills,
+    .ql-pills-row,
+    .ql-builds,
+    .build-pills
+),
+#lobby .lobby-panel :has(> .ql-pill) {
+    min-width: 0;
+    max-width: 100%;
+
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+#lobby .ql-pill {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 34px;
+
+    padding: 6px 13px;
+
+    color: var(--sc-paper-88);
+    background: rgba(7, 17, 20, .40);
+
+    border: 1px solid rgba(244, 242, 234, .19);
+    border-radius: 4px;
+
+    box-shadow: none;
+
+    font-family: var(--sc-serif);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: .055em;
+
+    transition:
+        color .22s var(--sc-ease),
+        background-color .22s var(--sc-ease),
+        border-color .22s var(--sc-ease),
+        translate .24s var(--sc-spring);
+}
+
+#lobby .ql-pill:is(
+    .active,
+    .selected,
+    .is-selected,
+    .on,
+    .chosen,
+    [aria-pressed="true"],
+    [aria-selected="true"],
+    [data-active="true"]
+) {
+    color: var(--sc-gold);
+
+    background:
+        linear-gradient(
+            105deg,
+            rgba(229, 193, 108, .15),
+            rgba(82, 209, 162, .07)
+        ),
+        rgba(7, 17, 20, .68);
+
+    border-color: var(--sc-gold-70);
+
+    box-shadow:
+        inset 0 0 0 2px rgba(7, 17, 20, .32),
+        inset 0 1px 0 rgba(244, 242, 234, .08);
+}
+
+/* ------------------------------------------------------------
+   07. 主按钮：宋韵鎏金玉牌
+   ------------------------------------------------------------ */
+#lobby :is(
+    #startBtn,
+    [data-sc-primary]
+) {
+    --sc-btn-gold: #e5c16c;
+
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 60px;
+
+    padding: 14px 28px;
+
+    color: var(--sc-ink);
+
+    background:
+        linear-gradient(
+            115deg,
+            rgba(244, 242, 234, .13),
+            transparent 25%,
+            rgba(244, 242, 234, .10) 52%,
+            transparent 78%
+        ),
+        linear-gradient(
+            180deg,
+            #f4f2ea -64%,
+            #e5c16c 57%,
+            #e5c16c 100%
+        );
+
+    border: 1px solid rgba(244, 242, 234, .72);
+    border-radius: 7px;
+
+    box-shadow:
+        inset 0 1px 0 rgba(244, 242, 234, .68),
+        inset 0 -3px 0 rgba(7, 17, 20, .14),
+        0 6px 0 -3px rgba(229, 193, 108, .29),
+        0 10px 26px rgba(7, 17, 20, .30);
+
+    font-family: var(--sc-serif);
+    font-size: clamp(18px, 1.65vw, 23px);
+    font-weight: 900;
+    line-height: 1.35;
+
+    letter-spacing: .17em;
+    text-indent: .17em;
+
+    text-shadow: 0 1px 0 rgba(244, 242, 234, .34);
+
+    transition:
+        translate .38s var(--sc-spring),
+        box-shadow .32s var(--sc-ease),
+        filter .26s var(--sc-ease);
+}
+
+/* 玉牌内沿双线 */
+#lobby :is(
+    #startBtn,
+    [data-sc-primary]
+)::before {
+    content: "";
+
+    position: absolute;
+    inset: 5px;
+    z-index: 1;
+
+    pointer-events: none;
+
+    border: 1px solid rgba(7, 17, 20, .34);
+    border-radius: 3px;
+
+    box-shadow:
+        inset 0 0 0 2px rgba(244, 242, 234, .16),
+        0 0 0 1px rgba(244, 242, 234, .32);
+
+    /* 四角细小雕花 */
+    background:
+        linear-gradient(
+            45deg,
+            transparent 39%,
+            rgba(7, 17, 20, .32) 40% 48%,
+            transparent 49%
+        ) left top / 10px 10px no-repeat,
+
+        linear-gradient(
+            -45deg,
+            transparent 39%,
+            rgba(7, 17, 20, .32) 40% 48%,
+            transparent 49%
+        ) right top / 10px 10px no-repeat,
+
+        linear-gradient(
+            -45deg,
+            transparent 39%,
+            rgba(7, 17, 20, .32) 40% 48%,
+            transparent 49%
+        ) left bottom / 10px 10px no-repeat,
+
+        linear-gradient(
+            45deg,
+            transparent 39%,
+            rgba(7, 17, 20, .32) 40% 48%,
+            transparent 49%
+        ) right bottom / 10px 10px no-repeat;
+}
+
+/* 低频扫光：绝大多数时间保持安静 */
+#lobby :is(
+    #startBtn,
+    [data-sc-primary]
+)::after {
+    content: "";
+
+    position: absolute;
+    inset-block: -75%;
+    inset-inline-start: -45%;
+    z-index: 2;
+
+    width: 27%;
+
+    pointer-events: none;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            rgba(244, 242, 234, .07) 22%,
+            rgba(244, 242, 234, .30) 51%,
+            rgba(244, 242, 234, .08) 76%,
+            transparent
+        );
+
+    transform: translateX(0) skewX(-24deg);
+    opacity: 0;
+}
+
+@keyframes jadeSheen {
+    0%,
+    57% {
+        transform: translateX(0) skewX(-24deg);
+        opacity: 0;
+    }
+
+    61% {
+        opacity: .75;
+    }
+
+    76% {
+        opacity: .62;
+    }
+
+    82%,
+    100% {
+        transform: translateX(610%) skewX(-24deg);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #lobby :is(
+        #startBtn,
+        [data-sc-primary]
+    ):not(:disabled):not([aria-disabled="true"])::after {
+        animation: jadeSheen 7.8s ease-in-out infinite;
+    }
+}
+
+/* 免费练习入口：第二视觉层级 */
+#lobby #practiceBtn {
+    min-height: 44px;
+    min-width: 0;
+
+    padding: 10px 16px;
+
+    color: var(--sc-paper);
+
+    background:
+        linear-gradient(
+            110deg,
+            var(--sc-jade-12),
+            rgba(7, 17, 20, .38)
+        );
+
+    border: 1px solid var(--sc-jade-60);
+    border-radius: 5px;
+
+    box-shadow:
+        inset 0 1px 0 rgba(244, 242, 234, .06);
+
+    font-family: var(--sc-serif);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .08em;
+
+    transition:
+        translate .26s var(--sc-spring),
+        background-color .2s var(--sc-ease),
+        border-color .2s var(--sc-ease);
+}
+
+/* 祝福及辅助入口保持克制，不与免费主入口竞争 */
+#lobby #blessBtn {
+    min-height: 40px;
+    min-width: 0;
+
+    padding: 9px 14px;
+
+    color: var(--sc-paper-88);
+    background: rgba(7, 17, 20, .38);
+
+    border: 1px solid var(--sc-gold-24);
+    border-radius: 5px;
+
+    font-family: var(--sc-sans);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* ------------------------------------------------------------
+   08. 战斗舞台：减少黑边和外围浪费
+   ------------------------------------------------------------ */
+.battle-view {
+    min-width: 0;
+    max-width: 100%;
+
+    padding-inline: clamp(4px, 1.1vw, 18px);
+    padding-block: 4px;
+
+    gap: 6px;
+
+    align-items: center;
+    justify-content: center;
+
+    color: var(--sc-paper);
+
+    background-color: var(--sc-ink);
+
+    /*
+       不设置 display。
+       保留游戏原有 phase、hidden 和业务显示逻辑。
+    */
+}
+
+/*
+   第一层兼容常见战场承载容器。
+   若项目使用其他名称，可在原容器上补 data-sc-arena。
+*/
+.battle-view :is(
+    .arena-wrap,
+    .arena-stage,
+    .arena-shell,
+    #arenaWrap,
+    #arenaStage,
+    [data-sc-arena]
+) {
+    min-width: 0;
+
+    width: min(
+        100%,
+        calc(
+            (100vh - var(--sc-battle-chrome))
+            * var(--arena-width, 820) / 580
+        )
+    );
+
+    width: min(
+        100%,
+        calc(
+            (100dvh - var(--sc-battle-chrome))
+            * var(--arena-width, 820) / 580
+        )
+    );
+
+    max-width: 100%;
+    height: auto;
+
+    aspect-ratio: var(--arena-width, 820) / 580;
+
+    margin-inline: auto;
+    padding: 0;
+
+    border: 1px solid rgba(229, 193, 108, .33);
+    border-radius: 7px;
+
+    background-color: var(--sc-ink);
+
+    box-shadow:
+        0 0 0 3px rgba(7, 17, 20, .92),
+        0 0 0 4px rgba(229, 193, 108, .09),
+        0 12px 32px rgba(7, 17, 20, .30);
+}
+
+/* 只修改 Canvas 的 CSS 显示尺寸，不修改绘图坐标系 */
+.battle-view :is(
+    .arena-wrap,
+    .arena-stage,
+    .arena-shell,
+    #arenaWrap,
+    #arenaStage,
+    [data-sc-arena]
+) > canvas {
+    display: block;
+
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+
+    margin: 0;
+
+    border: 0;
+    border-radius: 6px;
+
+    image-rendering: auto;
+}
+
+/* Canvas 直接位于 battle-view 下的兼容方案 */
+.battle-view > canvas:not(#lobbyAtmoCanvas) {
+    width: min(
+        100%,
+        calc(
+            (100vh - var(--sc-battle-chrome))
+            * var(--arena-width, 820) / 580
+        )
+    );
+
+    width: min(
+        100%,
+        calc(
+            (100dvh - var(--sc-battle-chrome))
+            * var(--arena-width, 820) / 580
+        )
+    );
+
+    max-width: 100%;
+    height: auto;
+
+    aspect-ratio: var(--arena-width, 820) / 580;
+
+    margin-inline: auto;
+
+    border: 1px solid var(--sc-gold-24);
+    border-radius: 7px;
+
+    image-rendering: auto;
+}
+
+/* ------------------------------------------------------------
+   09. 战况带：去掉三列灰色卡片
+   ------------------------------------------------------------ */
+.battle-hud {
+    position: relative;
+    isolation: isolate;
+
+    width: 100%;
+    max-width: 1120px;
+    min-width: 0;
+    min-height: var(--sc-hud-h);
+
+    margin-inline: auto;
+    padding: 8px 15px;
+
+    gap: 12px;
+    align-items: center;
+
+    grid-template-columns:
+        minmax(0, 1.15fr)
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+
+    color: var(--sc-paper);
+
+    background:
+        linear-gradient(
+            95deg,
+            rgba(7, 17, 20, .96),
+            rgba(7, 17, 20, .78) 54%,
+            rgba(7, 17, 20, .94)
+        );
+
+    border: 0;
+    border-block: 1px solid var(--sc-gold-24);
+    border-radius: 5px;
+
+    box-shadow:
+        inset 0 1px 0 rgba(244, 242, 234, .025);
+
+    font-family: var(--sc-sans);
+    font-size: 12px;
+    line-height: 1.35;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.battle-hud > :is(
+    div,
+    section,
+    article,
+    .hud-card,
+    .hud-block,
+    .hud-cell,
+    .hud-group
+) {
+    min-width: 0;
+
+    padding-block: 2px;
+    padding-inline: 5px;
+
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.battle-hud > :is(
+    .hud-card,
+    .hud-block,
+    .hud-cell,
+    .hud-group
+) + :is(
+    .hud-card,
+    .hud-block,
+    .hud-cell,
+    .hud-group
+) {
+    border-inline-start: 1px solid var(--sc-gold-24);
+    padding-inline-start: 14px;
+}
+
+.battle-hud :is(
+    .hud-label,
+    .hud-key,
+    .label,
+    small
+) {
+    color: var(--sc-paper-68);
+
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: .07em;
+}
+
+.battle-hud :is(
+    .hud-value,
+    .value,
+    strong,
+    b
+) {
+    color: var(--sc-paper);
+
+    font-family: var(--sc-serif);
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.battle-hud #hudHp {
+    color: var(--sc-jade);
+    font-variant-numeric: tabular-nums;
+}
+
+.battle-hud #hudWave {
+    color: var(--sc-gold);
+
+    font-family: var(--sc-serif);
+    font-weight: 700;
+    font-size: clamp(15px, 1.4vw, 20px);
+
+    letter-spacing: .045em;
+}
+
+.battle-hud #hudXp {
+    color: var(--sc-paper-88);
+    font-variant-numeric: tabular-nums;
+}
+
+.battle-hud #hudBossHp {
+    color: var(--sc-gold);
+    font-variant-numeric: tabular-nums;
+}
+
+/* 原生存在头像时，使用墨玉雕花肖像环 */
+.battle-hud :is(
+    .hud-avatar,
+    .hud-hero-avatar,
+    .hero-avatar,
+    .avatar,
+    .portrait
+) {
+    flex: 0 0 42px;
+
+    width: 42px;
+    height: 42px;
+
+    object-fit: cover;
+
+    background-color: var(--sc-ink);
+
+    border: 2px solid var(--sc-gold-70);
+    border-radius: 50%;
+
+    outline: 1px solid var(--sc-gold-24);
+    outline-offset: 3px;
+
+    box-shadow:
+        inset 0 0 0 2px var(--sc-ink),
+        0 0 0 2px var(--sc-ink);
+}
+
+/*
+   没有头像时，补充一枚原创剑仙剪影徽章。
+   无外部图片请求，不修改 HUD HTML。
+*/
+.battle-hud:not(
+    :has(.hud-avatar,
+    .hud-hero-avatar, .hero-avatar, .avatar, .portrait)
+) {
+    padding-inline-start: 67px;
+}
+
+.battle-hud:not(
+    :has(.hud-avatar,
+    .hud-hero-avatar, .hero-avatar, .avatar, .portrait)
+)::before {
+    content: "";
+
+    position: absolute;
+    inset-inline-start: 12px;
+    inset-block-start: 50%;
+
+    width: 42px;
+    height: 42px;
+
+    translate: 0 -50%;
+
+    pointer-events: none;
+
+    border: 1px solid var(--sc-gold-70);
+    border-radius: 50%;
+
+    outline: 1px solid var(--sc-gold-24);
+    outline-offset: 3px;
+
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='none' stroke='%23e5c16c' stroke-opacity='.58' stroke-width='.9'/%3E%3Cpath fill='%2352d1a2' fill-opacity='.19' d='M9 49Q28 17 52 13Q49 43 56 53Z'/%3E%3Cpath fill='%23f4f2ea' d='M34 12Q39 11 38 17L36 19Q43 23 39 32L42 37Q48 39 53 51L39 48L32 55L24 48L11 52Q15 42 25 38L28 32Q24 24 29 20L32 18Q29 13 34 12Z'/%3E%3Cpath fill='%23071114' d='M29 20Q35 16 40 23L41 30L37 26Q32 29 26 27Z M25 38L32 46L40 37L33 51Z'/%3E%3Cpath fill='none' stroke='%23e5c16c' stroke-width='1.3' d='M20 22L46 17M15 44Q8 30 18 19M47 22Q55 30 48 41'/%3E%3C/svg%3E")
+        center / cover no-repeat,
+        var(--sc-ink);
+}
+
+/* 战斗进度槽：不覆盖 JS 写入的 width 和 transform */
+.battle-hud :is(
+    .bar,
+    .hud-bar,
+    .meter,
+    .track,
+    .hp-track,
+    .xp-track,
+    .boss-track
+) {
+    min-width: 0;
+
+    height: 6px;
+    padding: 0;
+
+    overflow: hidden;
+
+    background-color: rgba(244, 242, 234, .10);
+
+    border: 0;
+    border-radius: 2px;
+
+    box-shadow: inset 0 1px 2px rgba(7, 17, 20, .56);
+}
+
+.battle-hud :is(
+    .hp-fill,
+    .hp-bar-fill,
+    .health-fill,
+    #hudHpFill
+),
+.battle-hud :is(.hp-track, .hp-bar) > :is(i, .fill) {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(82, 209, 162, .65),
+            var(--sc-jade)
+        );
+
+    border-radius: 2px;
+
+    box-shadow: inset 0 1px 0 rgba(244, 242, 234, .32);
+}
+
+.battle-hud :is(
+    .xp-fill,
+    .exp-fill,
+    #hudXpFill
+),
+.battle-hud .xp-track > :is(i, .fill) {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(229, 193, 108, .52),
+            var(--sc-gold)
+        );
+
+    border-radius: 2px;
+}
+
+.battle-hud :is(
+    .boss-fill,
+    .boss-hp-fill,
+    #hudBossHpFill
+),
+.battle-hud .boss-track > :is(i, .fill) {
+    background:
+        linear-gradient(
+            90deg,
+            var(--sc-seal),
+            rgba(229, 193, 108, .90)
+        );
+
+    border-radius: 2px;
+}
+
+/* 原本额外占据一整条黑底的战况信息，改为精简文字带 */
+#battleStatus,
+#hudBuild {
+    min-width: 0;
+    max-width: 100%;
+
+    margin-block: 0;
+    padding: 3px 8px;
+
+    color: var(--sc-paper-88);
+
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+
+    font-family: var(--sc-sans);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.45;
+
+    overflow-wrap: anywhere;
+}
+
+#battleStatus {
+    color: var(--sc-gold);
+}
+
+/* ------------------------------------------------------------
+   10. 技能坞：四枚主武学 + 五枚辅助角标
+   ------------------------------------------------------------ */
+#ctrl {
+    width: 100%;
+    max-width: 1020px;
+    min-width: 0;
+
+    margin-inline: auto;
+    padding: 6px 9px;
+
+    gap: 7px;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-wrap: nowrap;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr))
+        repeat(5, minmax(0, .62fr));
+
+    color: var(--sc-paper);
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(7, 17, 20, .46),
+            rgba(7, 17, 20, .93) 18%,
+            rgba(7, 17, 20, .93) 82%,
+            rgba(7, 17, 20, .46)
+        );
+
+    border: 0;
+    border-block: 1px solid var(--sc-gold-24);
+    border-radius: 5px;
+
+    box-shadow: none;
+}
+
+#ctrl > * {
+    min-width: 0;
+    max-width: 100%;
+}
+
+#ctrl button {
+    position: relative;
+
+    min-width: 0;
+    max-width: 100%;
+
+    padding: 6px 8px;
+
+    color: var(--sc-paper-88);
+
+    background: rgba(244, 242, 234, .035);
+    border: 1px solid rgba(244, 242, 234, .12);
+    border-radius: 5px;
+
+    box-shadow: none;
+
+    font-family: var(--sc-sans);
+    font-size: 12px;
+
+    line-height: 1.32;
+
+    transition:
+        translate .22s var(--sc-spring),
+        border-color .22s var(--sc-ease),
+        background-color .22s var(--sc-ease),
+        box-shadow .24s var(--sc-ease);
+}
+
+/* 四枚主动技能 */
+#ctrl :is(
+    #dashBtn,
+    #slashBtn,
+    #recallBtn,
+    #ultBtn
+) {
+    flex: 1 1 0;
+
+    min-height: 48px;
+    padding: 8px 10px 10px;
+
+    color: var(--sc-paper);
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(82, 209, 162, .15),
+            rgba(7, 17, 20, .80) 68%
+        );
+
+    border: 1px solid rgba(82, 209, 162, .42);
+    border-radius: 6px;
+
+    box-shadow:
+        inset 0 0 0 3px rgba(7, 17, 20, .32),
+        inset 0 1px 0 rgba(244, 242, 234, .08),
+        0 3px 7px rgba(7, 17, 20, .26);
+
+    font-family: var(--sc-serif);
+    font-size: clamp(13px, 1.15vw, 16px);
+    font-weight: 700;
+    letter-spacing: .045em;
+}
+
+/* 核心输出技能略微加强层级 */
+#ctrl #slashBtn {
+    color: var(--sc-jade);
+    border-color: var(--sc-jade-60);
+}
+
+/* 大招以泥金区分，不使用霓虹发光 */
+#ctrl #ultBtn {
+    color: var(--sc-gold);
+
+    background:
+        linear-gradient(
+            140deg,
+            rgba(229, 193, 108, .17),
+            rgba(7, 17, 20, .82) 72%
+        );
+
+    border-color: var(--sc-gold-70);
+
+    box-shadow:
+        inset 0 0 0 3px rgba(7, 17, 20, .42),
+        inset 0 0 0 4px rgba(229, 193, 108, .11);
+}
+
+#ctrl button :is(
+    kbd,
+    .key,
+    .hotkey,
+    .keycap
+) {
+    display: inline-block;
+
+    min-width: 18px;
+    padding: 2px 4px;
+
+    color: var(--sc-paper-68);
+    background: rgba(7, 17, 20, .46);
+
+    border: 1px solid rgba(244, 242, 234, .16);
+    border-radius: 3px;
+
+    font-family: var(--sc-sans);
+    font-size: 10px;
+    line-height: 1.1;
+    font-weight: 500;
+}
+
+/* 原生冷却条容器 */
+#ctrl button :is(
+    .cd-track,
+    .cooldown-track,
+    .skill-track,
+    .progress-track
+) {
+    position: absolute;
+    inset-inline: 7px;
+    inset-block-end: 4px;
+
+    height: 3px;
+
+    overflow: hidden;
+
+    background: rgba(244, 242, 234, .12);
+    border: 0;
+    border-radius: 2px;
+
+    pointer-events: none;
+}
+
+/* 原生冷却填充条：只换材质，不修改进度 */
+#ctrl button :is(
+    .cd-fill,
+    .cooldown-fill,
+    .skill-fill,
+    .progress-fill
+) {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(82, 209, 162, .54),
+            var(--sc-jade)
+        );
+
+    border-radius: 2px;
+    box-shadow: none;
+}
+
+#ctrl #ultBtn :is(
+    .cd-fill,
+    .cooldown-fill,
+    .skill-fill,
+    .progress-fill
+) {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(229, 193, 108, .54),
+            var(--sc-gold)
+        );
+}
+
+#ctrl button progress {
+    max-width: 100%;
+    height: 3px;
+
+    accent-color: var(--sc-jade);
+}
+
+#ctrl #ultBtn progress {
+    accent-color: var(--sc-gold);
+}
+
+/* 大招满能：只在游戏明确标记 ready 时触发 */
+@keyframes scUltimateBreath {
+    0%,
+    100% {
+        border-color: rgba(229, 193, 108, .62);
+
+        box-shadow:
+            inset 0 0 0 3px rgba(7, 17, 20, .35),
+            inset 0 0 0 4px rgba(229, 193, 108, .13);
+    }
+
+    50% {
+        border-color: rgba(229, 193, 108, .98);
+
+        box-shadow:
+            inset 0 0 0 3px rgba(7, 17, 20, .26),
+            inset 0 0 0 4px rgba(229, 193, 108, .35);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #ctrl #ultBtn:is(
+        .ready,
+        .is-ready,
+        .full,
+        .charged,
+        [data-ready="true"],
+        [data-charged="true"]
+    ):not(:disabled):not([aria-disabled="true"]) {
+        animation: scUltimateBreath 2.8s ease-in-out infinite;
+    }
+}
+
+/* 辅助按钮：弱化但不隐去 */
+#ctrl .sub-util {
+    flex: .62 1 0;
+
+    min-width: 0;
+    min-height: 38px;
+
+    padding: 6px;
+
+    color: var(--sc-paper-68);
+
+    background: rgba(244, 242, 234, .025);
+
+    border: 1px solid rgba(244, 242, 234, .10);
+    border-radius: 4px;
+
+    box-shadow: none;
+
+    font-family: var(--sc-sans);
+    font-size: 11px;
+    font-weight: 400;
+}
+
+#ctrl button:disabled,
+#ctrl button[aria-disabled="true"] {
+    cursor: not-allowed;
+    filter: saturate(.48);
+}
+
+/* ------------------------------------------------------------
+   11. 三选一：宣纸拓印 · 法宝玉牒
+   ------------------------------------------------------------ */
+#draft {
+    color: var(--sc-paper);
+
+    background-color: rgba(7, 17, 20, .78);
+
+    -webkit-backdrop-filter: blur(7px) saturate(80%);
+    backdrop-filter: blur(7px) saturate(80%);
+}
+
+#draft :is(
+    .draft-title,
+    .draft-head,
+    h2
+) {
+    color: var(--sc-paper);
+
+    font-family: var(--sc-serif);
+    font-weight: 700;
+    letter-spacing: .18em;
+
+    text-shadow: 0 4px 12px rgba(7, 17, 20, .44);
+}
+
+#draft :is(
+    .draft-grid,
+    .draft-cards,
+    .cards,
+    .dgrid,
+    #draftCards
+),
+#draft :has(> .dcard) {
+    min-width: 0;
+    max-width: 100%;
+
+    gap: clamp(12px, 1.65vw, 24px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+#draft .dcard {
+    --sc-card-ink: #071114;
+
+    position: relative;
+    isolation: isolate;
+
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 100%;
+
+    padding: clamp(20px, 2.1vw, 30px);
+
+    color: var(--sc-card-ink);
+
+    /*
+       纸张纤维 + 暖白宣纸 + 淡金染边。
+       第一层为悬停扫光层。
+    */
+    background-color: var(--sc-paper);
+
+    background-image:
+        linear-gradient(
+            110deg,
+            transparent 36%,
+            rgba(244, 242, 234, .04) 43%,
+            rgba(229, 193, 108, .24) 49%,
+            rgba(244, 242, 234, .15) 54%,
+            transparent 63%
+        ),
+        repeating-linear-gradient(
+            92deg,
+            transparent 0 4px,
+            rgba(7, 17, 20, .014) 4px 5px,
+            transparent 5px 11px
+        ),
+        repeating-linear-gradient(
+            2deg,
+            transparent 0 7px,
+            rgba(7, 17, 20, .012) 7px 8px,
+            transparent 8px 15px
+        ),
+        radial-gradient(
+            ellipse at 85% 4%,
+            rgba(229, 193, 108, .19),
+            transparent 61%
+        ),
+        linear-gradient(
+            160deg,
+            var(--sc-paper),
+            rgba(229, 193, 108, .075)
+        );
+
+    background-size:
+        260% 100%,
+        auto,
+        auto,
+        auto,
+        auto;
+
+    background-position:
+        120% 0,
+        0 0,
+        0 0,
+        0 0,
+        0 0;
+
+    border: 1px solid var(--sc-gold);
+    border-radius: 8px;
+
+    outline: 1px solid rgba(229, 193, 108, .24);
+    outline-offset: 3px;
+
+    box-shadow:
+        inset 0 0 0 5px var(--sc-paper),
+        inset 0 0 0 6px rgba(7, 17, 20, .19),
+        inset 0 0 25px rgba(229, 193, 108, .10),
+        0 16px 36px rgba(7, 17, 20, .30);
+
+    font-family: var(--sc-serif);
+    line-height: 1.65;
+
+    transition:
+        translate .42s var(--sc-spring),
+        box-shadow .36s var(--sc-ease),
+        border-color .3s var(--sc-ease),
+        outline-color .3s var(--sc-ease);
+}
+
+#draft .dcard :is(
+    .dname,
+    .dtitle,
+    .card-title,
+    h3,
+    strong
+) {
+    color: var(--sc-ink);
+
+    font-family: var(--sc-serif);
+    font-size: clamp(18px, 1.75vw, 25px);
+    font-weight: 900;
+    line-height: 1.35;
+
+    letter-spacing: .07em;
+}
+
+#draft .dcard :is(
+    .ddesc,
+    .desc,
+    .card-desc,
+    p
+) {
+    color: rgba(7, 17, 20, .82);
+
+    font-family: var(--sc-sans);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+#draft .dcard :is(
+    small,
+    .meta,
+    .dmeta,
+    .dsub
+) {
+    color: rgba(7, 17, 20, .68);
+
+    font-family: var(--sc-sans);
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+#draft .dcard :is(
+    .dicon,
+    .card-icon,
+    .icon
+) {
+    border-radius: 6px;
+    background-color: rgba(7, 17, 20, .045);
+
+    box-shadow:
+        inset 0 0 0 1px rgba(7, 17, 20, .12);
+
+    color: var(--sc-ink);
+}
+
+#draft .dcard img {
+    max-width: 100%;
+    object-fit: contain;
+}
+
+/* 菱形阶位豆 */
+#draft .dpip {
+    display: inline-block;
+    flex: 0 0 9px;
+
+    width: 9px;
+    height: 9px;
+    margin: 3px 4px;
+
+    vertical-align: middle;
+
+    background: rgba(7, 17, 20, .08);
+
+    border: 1px solid rgba(7, 17, 20, .32);
+    border-radius: 1px;
+
+    box-shadow: none;
+
+    rotate: 45deg;
+}
+
+#draft .dpip:is(
+    .active,
+    .on,
+    .filled,
+    .lit,
+    [data-active="true"]
+) {
+    background:
+        linear-gradient(
+            135deg,
+            var(--sc-jade),
+            var(--sc-ink)
+        );
+
+    border-color: var(--sc-ink);
+
+    box-shadow:
+        inset 0 0 0 1px rgba(244, 242, 234, .32);
+}
+
+#draft .dpip:is(
+    .next,
+    .new,
+    .upgrade
+) {
+    background-color: var(--sc-gold);
+    border-color: rgba(7, 17, 20, .54);
+
+    outline: 1px solid rgba(229, 193, 108, .58);
+    outline-offset: 2px;
+}
+
+/* 超武觉醒卡：泥金双框 */
+#draft .dcard:is(
+    .awaken,
+    .awakened,
+    .evo,
+    .evolve,
+    .evolution,
+    .legendary,
+    [data-awaken="true"],
+    [data-rarity="legendary"]
+) {
+    border-color: var(--sc-gold);
+
+    outline: 1px solid var(--sc-gold-70);
+    outline-offset: 4px;
+
+    box-shadow:
+        inset 0 0 0 4px var(--sc-paper),
+        inset 0 0 0 6px var(--sc-gold),
+        inset 0 0 0 9px var(--sc-paper),
+        inset 0 0 0 10px rgba(229, 193, 108, .58),
+        inset 0 0 32px rgba(229, 193, 108, .16),
+        0 16px 40px rgba(7, 17, 20, .36);
+}
+
+/* 只对明确的觉醒状态添加朱砂封条 */
+#draft .dcard:is(
+    .awaken,
+    .awakened,
+    .evo,
+    .evolve,
+    .evolution,
+    [data-awaken="true"]
+):not(:has(.seal, .awaken-seal))::after {
+    content: "觉醒";
+
+    position: absolute;
+    inset-inline-end: 15px;
+    inset-block-start: -7px;
+
+    width: 27px;
+    min-height: 61px;
+    padding: 8px 5px 13px;
+
+    writing-mode: vertical-rl;
+
+    color: var(--sc-paper);
+    background: var(--sc-seal);
+
+    border: 1px solid rgba(244, 242, 234, .56);
+
+    clip-path:
+        polygon(
+            0 0,
+            100% 0,
+            100% 100%,
+            50% 87%,
+            0 100%
+        );
+
+    font-family: var(--sc-serif);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .16em;
+
+    pointer-events: none;
+}
+
+@keyframes scRelicSheen {
+    from {
+        background-position:
+            120% 0,
+            0 0,
+            0 0,
+            0 0,
+            0 0;
+    }
+
+    to {
+        background-position:
+            -30% 0,
+            0 0,
+            0 0,
+            0 0,
+            0 0;
+    }
+}
+
+/* ------------------------------------------------------------
+   12. 结算页与抽屉：视觉统一，不改变商业化逻辑
+   ------------------------------------------------------------ */
+#over .over-scroll {
+    max-width: 100%;
+    min-width: 0;
+
+    color: var(--sc-paper);
+
+    background-color: rgba(7, 17, 20, .94);
+
+    border: 1px solid var(--sc-gold-24);
+    border-radius: 9px;
+
+    box-shadow:
+        inset 0 0 0 4px rgba(7, 17, 20, .42),
+        inset 0 0 0 5px rgba(229, 193, 108, .09);
+
+    scrollbar-color:
+        rgba(229, 193, 108, .42)
+        rgba(7, 17, 20, .34);
+}
+
+.drawer-head {
+    min-width: 0;
+    max-width: 100%;
+
+    color: var(--sc-paper);
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(229, 193, 108, .065),
+            transparent
+        );
+
+    border-bottom: 1px solid var(--sc-gold-24);
+
+    font-family: var(--sc-serif);
+    letter-spacing: .065em;
+}
+
+/*
+   合规保护：
+   不隐藏、不裁剪、不改变广告说明文字；
+   明确标记的模拟广告按钮始终低于免费按钮视觉层级。
+*/
+:is(#lobby, #draft, #over) :is(
+    .ad-btn,
+    .btn-ad,
+    .reward-ad,
+    .sim-ad,
+    [data-ad="true"],
+    [data-reward="ad"]
+) {
+    color: var(--sc-paper-88);
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(244, 242, 234, .055),
+            rgba(7, 17, 20, .24)
+        );
+
+    border: 1px solid rgba(244, 242, 234, .21);
+    border-radius: 5px;
+
+    box-shadow: none;
+
+    font-weight: 500;
+    text-shadow: none;
+}
+
+:is(#lobby, #draft, #over) :is(
+    .ad-note,
+    .ad-disclosure,
+    .compliance,
+    .legal,
+    .disclaimer
+) {
+    max-width: 100%;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
+
+    line-height: 1.65;
+}
+
+/* ------------------------------------------------------------
+   13. 悬停交互：只对真正具有鼠标悬停能力的设备启用
+   ------------------------------------------------------------ */
+@media (hover: hover) and (pointer: fine) {
+    .topbar button:not(:disabled):hover {
+        color: var(--sc-gold);
+        background-color: var(--sc-gold-06);
+        border-color: var(--sc-gold-42);
+    }
+
+    #lobby .ql-biome-card:not(:disabled):hover {
+        translate: 0 -3px;
+
+        border-color: var(--sc-gold-70);
+
+        box-shadow:
+            inset 0 -32px 26px -10px rgba(7, 17, 20, .68),
+            0 8px 17px rgba(7, 17, 20, .23);
+    }
+
+    #lobby .ql-pill:not(:disabled):hover {
+        translate: 0 -2px;
+
+        color: var(--sc-gold);
+        border-color: var(--sc-gold-70);
+    }
+
+    #lobby :is(
+        #startBtn,
+        [data-sc-primary]
+    ):not(:disabled):not([aria-disabled="true"]):hover {
+        translate: 0 -4px;
+
+        filter: brightness(1.035);
+
+        box-shadow:
+            inset 0 1px 0 rgba(244, 242, 234, .76),
+            inset 0 -3px 0 rgba(7, 17, 20, .13),
+            0 7px 0 -3px rgba(229, 193, 108, .32),
+            0 15px 28px rgba(7, 17, 20, .35);
+    }
+
+    #lobby #practiceBtn:not(:disabled):hover {
+        translate: 0 -2px;
+
+        background-color: var(--sc-jade-12);
+        border-color: var(--sc-jade);
+    }
+
+    #ctrl button:not(:disabled):not(
+        [aria-disabled="true"]
+    ):hover {
+        translate: 0 -2px;
+        border-color: var(--sc-gold-70);
+    }
+
+    #ctrl .sub-util:not(:disabled):hover {
+        color: var(--sc-paper);
+
+        background-color: rgba(244, 242, 234, .065);
+    }
+
+    #draft .dcard:not(
+        :disabled,
+        [aria-disabled="true"]
+    ):hover {
+        translate: 0 -10px;
+
+        border-color: var(--sc-gold);
+        outline-color: var(--sc-gold-70);
+
+        box-shadow:
+            inset 0 0 0 5px var(--sc-paper),
+            inset 0 0 0 6px rgba(229, 193, 108, .78),
+            inset 0 0 26px rgba(229, 193, 108, .13),
+            0 24px 45px rgba(7, 17, 20, .39);
+    }
+}
+
+@media
+    (hover: hover) and
+    (pointer: fine) and
+    (prefers-reduced-motion: no-preference) {
+
+    #draft .dcard:not(
+        :disabled,
+        [aria-disabled="true"]
+    ):hover {
+        animation: scRelicSheen .86s var(--sc-ease-soft) 1 both;
+    }
+}
+
+/* 按压快速收束 */
+#lobby :is(
+    #startBtn,
+    #practiceBtn,
+    .ql-biome-card,
+    .ql-pill
+):not(:disabled):active,
+#ctrl button:not(:disabled):active,
+#draft .dcard:not(:disabled):active {
+    translate: 0 1px;
+    transition-duration: .09s;
+}
+
+/* ------------------------------------------------------------
+   14. 桌面低高度优化
+   ------------------------------------------------------------ */
+@media (min-width: 761px) and (max-height: 820px) {
+    :root {
+        --sc-topbar-h: 40px;
+        --sc-hud-h: 54px;
+        --sc-dock-h: 54px;
+        --sc-battle-chrome: 164px;
+    }
+
+    .topbar {
+        padding-block: 4px;
+    }
+
+    #lobby .lobby-shell {
+        padding-block: 20px;
+    }
+
+    #lobby .lobby-panel {
+        width: min(100%, 465px);
+        gap: 10px;
+    }
+
+    #lobby .logo {
+        font-size: clamp(38px, 4.35vw, 60px);
+        margin-block-end: 5px;
+    }
+
+    #lobby .stat-line {
+        margin-block: 5px 8px;
+        padding-block: 7px;
+    }
+
+    #lobby .ql-biome-card {
+        min-height: 68px;
+    }
+
+    #lobby :is(
+        #startBtn,
+        [data-sc-primary]
+    ) {
+        min-height: 54px;
+        padding-block: 11px;
+    }
+
+    .battle-hud {
+        padding-block: 6px;
+    }
+
+    #ctrl {
+        padding-block: 4px;
+    }
+
+    #ctrl :is(
+        #dashBtn,
+        #slashBtn,
+        #recallBtn,
+        #ultBtn
+    ) {
+        min-height: 44px;
+    }
+}
+
+/* ------------------------------------------------------------
+   15. 中小屏适配
+   ------------------------------------------------------------ */
+@media (max-width: 960px) {
+    #lobby .lobby-shell {
+        padding-inline: clamp(20px, 4.4vw, 42px);
+    }
+
+    #lobby .lobby-panel {
+        width: min(100%, 430px);
+    }
+
+    #lobby .lobby-shell::before {
+        background:
+            linear-gradient(
+                90deg,
+                rgba(7, 17, 20, .94),
+                rgba(7, 17, 20, .81) 32%,
+                rgba(7, 17, 20, .40) 58%,
+                transparent 90%
+            );
+    }
+
+    #ctrl {
+        gap: 5px;
+        padding-inline: 6px;
+    }
+
+    #ctrl button {
+        padding-inline: 5px;
+    }
+
+    #ctrl .sub-util {
+        font-size: 11px;
+    }
+}
+
+/* ------------------------------------------------------------
+   16. 手机：360 × 740 响应式兜底
+   ------------------------------------------------------------ */
+@media (max-width: 760px) {
+    :root {
+        --sc-topbar-h: 42px;
+        --sc-hud-h: 55px;
+        --sc-dock-h: 102px;
+        --sc-battle-chrome: 222px;
+    }
+
+    .topbar {
+        width: 100%;
+        max-width: 100%;
+
+        padding-inline: 10px;
+        gap: 7px;
+
+        flex-wrap: wrap;
+
+        font-size: 11px;
+    }
+
+    .topbar :is(
+        .brand,
+        .top-brand,
+        .brand-name,
+        .topbar-title
+    ) {
+        font-size: 14px;
+        letter-spacing: .04em;
+    }
+
+    .topbar button {
+        min-height: 36px;
+        padding-inline: 8px;
+    }
+
+    #lobby {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+
+        /*
+           移动端允许纵向自然浏览，
+           不用固定高度强行压缩合规说明。
+        */
+        overflow-y: auto;
+
+        -webkit-overflow-scrolling: touch;
+    }
+
+    #lobby .lobby-shell {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+
+        padding-inline: clamp(14px, 4.4vw, 24px);
+        padding-block: 22px max(22px, env(safe-area-inset-bottom));
+
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    /*
+       手机端原画和文字上下融合。
+       让画面上方保留一定原画层次。
+    */
+    #lobby .lobby-shell::before {
+        background:
+            linear-gradient(
+                180deg,
+                rgba(7, 17, 20, .61) 0%,
+                rgba(7, 17, 20, .69) 24%,
+                rgba(7, 17, 20, .83) 54%,
+                rgba(7, 17, 20, .93) 100%
+            ),
+            linear-gradient(
+                90deg,
+                rgba(7, 17, 20, .48),
+                transparent 93%
+            );
+    }
+
+    #lobby > #lobbyAtmoCanvas {
+        -webkit-mask-image:
+            linear-gradient(
+                180deg,
+                #000,
+                rgba(0, 0, 0, .62) 33%,
+                transparent 82%
+            );
+
+        mask-image:
+            linear-gradient(
+                180deg,
+                #000,
+                rgba(0, 0, 0, .62) 33%,
+                transparent 82%
+            );
+
+        opacity: .72;
+    }
+
+    #lobby .lobby-panel {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+
+        margin: 0;
+        padding: 0;
+
+        gap: 10px;
+    }
+
+    #lobby .logo {
+        max-width: 100%;
+
+        padding-inline-end: 29px;
+
+        font-size: clamp(31px, 9.1vw, 46px);
+        line-height: 1.24;
+        letter-spacing: .025em;
+
+        overflow-wrap: anywhere;
+    }
+
+    #lobby .logo:not(:has(.seal, .logo-seal))::after {
+        inset-inline-end: 3px;
+
+        width: 21px;
+        min-height: 39px;
+
+        font-size: 11px;
+    }
+
+    #lobby .logo :is(
+        small,
+        .subtitle,
+        .sub,
+        .logo-sub
+    ) {
+        font-size: 14px;
+        letter-spacing: .19em;
+    }
+
+    #lobby .stat-line {
+        flex-wrap: wrap;
+        gap: 9px 14px;
+
+        padding-block: 7px;
+
+        font-size: 11px;
+    }
+
+    #lobby .stat-line > :is(
+        div,
+        span,
+        .stat,
+        .stat-item
+    ) {
+        padding-inline-start: 8px;
+    }
+
+    #lobby .stat-line :is(
+        strong,
+        b,
+        .value,
+        .num
+    ) {
+        font-size: 19px;
+    }
+
+    #lobby :is(
+        .ql-panel,
+        .ql-setup,
+        .ql-config,
+        .loadout,
+        .lobby-config,
+        .prepare-panel
+    ) {
+        width: 100%;
+
+        padding: 10px;
+    }
+
+    #lobby .lobby-panel :has(> .ql-biome-card) {
+        width: 100%;
+
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+    }
+
+    #lobby .ql-biome-card {
+        flex: 1 1 0;
+
+        min-width: 0;
+        min-height: 68px;
+
+        padding: 7px 5px;
+
+        font-size: 12px;
+        letter-spacing: 0;
+
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    #lobby .ql-biome-card :is(
+        small,
+        .desc,
+        .biome-desc
+    ) {
+        font-size: 10px;
+    }
+
+    #lobby .ql-pill {
+        min-height: 44px;
+        max-width: 100%;
+
+        padding: 7px 11px;
+
+        font-size: 13px;
+        letter-spacing: .02em;
+
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    #lobby :is(
+        #startBtn,
+        [data-sc-primary]
+    ) {
+        width: 100%;
+        min-height: 54px;
+
+        padding-inline: 12px;
+
+        font-size: 18px;
+        letter-spacing: .10em;
+        text-indent: .10em;
+
+        white-space: normal;
+    }
+
+    #lobby #practiceBtn,
+    #lobby #blessBtn {
+        min-width: 0;
+        min-height: 44px;
+
+        padding-inline: 10px;
+
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    /* 手机战场不写死画布宽度 */
+    .battle-view {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+
+        padding-inline: 4px;
+        padding-block: 3px max(5px, env(safe-area-inset-bottom));
+
+        gap: 6px;
+    }
+
+    .battle-view :is(
+        .arena-wrap,
+        .arena-stage,
+        .arena-shell,
+        #arenaWrap,
+        #arenaStage,
+        [data-sc-arena]
+    ),
+    .battle-view > canvas:not(#lobbyAtmoCanvas) {
+        width: 100%;
+
+        max-width: 100%;
+        min-width: 0;
+
+        height: auto;
+
+        aspect-ratio: var(--arena-width, 820) / 580;
+
+        margin-inline: auto;
+
+        border-radius: 5px;
+
+        box-shadow: 0 0 0 1px var(--sc-gold-12);
+    }
+
+    .battle-hud {
+        min-width: 0;
+        max-width: 100%;
+
+        padding: 7px;
+
+        gap: 6px;
+
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+
+        font-size: 11px;
+    }
+
+    .battle-hud:not(
+        :has(.hud-avatar,
+    .hud-hero-avatar, .hero-avatar, .avatar, .portrait)
+    ) {
+        padding-inline-start: 43px;
+    }
+
+    .battle-hud:not(
+        :has(.hud-avatar,
+    .hud-hero-avatar, .hero-avatar, .avatar, .portrait)
+    )::before {
+        inset-inline-start: 7px;
+
+        width: 29px;
+        height: 29px;
+
+        outline-offset: 2px;
+    }
+
+    .battle-hud :is(
+        .hud-avatar,
+    .hud-hero-avatar,
+        .hero-avatar,
+        .avatar,
+        .portrait
+    ) {
+        flex-basis: 30px;
+
+        width: 30px;
+        height: 30px;
+    }
+
+    .battle-hud > :is(
+        div,
+        section,
+        article,
+        .hud-card,
+        .hud-block,
+        .hud-cell,
+        .hud-group
+    ) {
+        min-width: 0;
+        padding-inline: 2px;
+
+        overflow-wrap: anywhere;
+    }
+
+    .battle-hud :is(
+        .hud-label,
+        .hud-key,
+        .label,
+        small
+    ) {
+        font-size: 10px;
+        letter-spacing: 0;
+    }
+
+    .battle-hud #hudWave {
+        font-size: 14px;
+    }
+
+    #battleStatus,
+    #hudBuild {
+        max-width: 100%;
+
+        padding: 3px 5px;
+
+        font-size: 11px;
+
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    /*
+       兼容原 #ctrl 为 Grid 或 Flex 两种情况。
+       第一行：四枚主动技能。
+       第二行：五枚辅助按钮。
+    */
+    #ctrl {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+
+        padding: 5px 4px;
+
+        grid-template-columns: repeat(20, minmax(0, 1fr));
+
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    #ctrl :is(
+        #dashBtn,
+        #slashBtn,
+        #recallBtn,
+        #ultBtn
+    ) {
+        grid-column: span 5;
+        flex: 1 1 calc(25% - 5px);
+
+        min-width: 0;
+        min-height: 48px;
+
+        padding: 7px 3px 10px;
+
+        font-size: 13px;
+        line-height: 1.25;
+        letter-spacing: 0;
+
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    #ctrl .sub-util {
+        grid-column: span 4;
+        flex: 1 1 calc(20% - 5px);
+
+        min-width: 0;
+        min-height: 44px;
+
+        padding: 6px 2px;
+
+        font-size: 11px;
+        line-height: 1.28;
+
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    #ctrl button :is(
+        kbd,
+        .key,
+        .hotkey,
+        .keycap
+    ) {
+        min-width: 14px;
+        padding: 1px 3px;
+
+        font-size: 9px;
+    }
+
+    /* 法宝牌移动端改为纵向玉牒 */
+    #draft {
+        max-width: 100%;
+
+        padding-inline: 12px;
+        padding-block: 14px max(14px, env(safe-area-inset-bottom));
+
+        overflow-y: auto;
+        overscroll-behavior: contain;
+
+        -webkit-overflow-scrolling: touch;
+    }
+
+    #draft :is(
+        .draft-grid,
+        .draft-cards,
+        .cards,
+        .dgrid,
+        #draftCards
+    ),
+    #draft :has(> .dcard) {
+        width: 100%;
+        max-width: 100%;
+
+        flex-direction: column;
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: 13px;
+    }
+
+    #draft .dcard {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+
+        flex: 0 0 auto;
+
+        padding: 17px 19px;
+
+        border-radius: 7px;
+
+        font-size: 13px;
+
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    #draft .dcard :is(
+        .dname,
+        .dtitle,
+        .card-title,
+        h3,
+        strong
+    ) {
+        font-size: 18px;
+        line-height: 1.35;
+    }
+
+    #draft .dcard :is(
+        .ddesc,
+        .desc,
+        .card-desc,
+        p
+    ) {
+        font-size: 13px;
+        line-height: 1.55;
+    }
+
+    #over .over-scroll {
+        min-width: 0;
+        max-width: 100%;
+
+        padding-inline: 14px;
+
+        overflow-wrap: anywhere;
+    }
+
+    .drawer-head {
+        min-width: 0;
+
+        gap: 8px;
+        flex-wrap: wrap;
+
+        font-size: 15px;
+    }
+}
+
+/* 特别窄屏：360px 及以下 */
+@media (max-width: 380px) {
+    #lobby .lobby-shell {
+        padding-inline: 13px;
+    }
+
+    #lobby .logo {
+        font-size: clamp(28px, 8.7vw, 33px);
+    }
+
+    #lobby .ql-biome-card {
+        padding-inline: 4px;
+        font-size: 12px;
+    }
+
+    #lobby .ql-pill {
+        padding-inline: 9px;
+        font-size: 12px;
+    }
+
+    #ctrl {
+        padding-inline: 3px;
+        gap: 4px;
+    }
+
+    #ctrl :is(
+        #dashBtn,
+        #slashBtn,
+        #recallBtn,
+        #ultBtn
+    ) {
+        font-size: 12px;
+    }
+
+    #ctrl .sub-util {
+        font-size: 11px;
+    }
+
+    #draft .dcard {
+        padding-inline: 16px;
+    }
+}
+
+/* 横屏手机：优先给战场留出高度 */
+@media
+    (max-height: 500px) and
+    (orientation: landscape) {
+
+    :root {
+        --sc-battle-chrome: 138px;
+    }
+
+    .battle-view :is(
+        .arena-wrap,
+        .arena-stage,
+        .arena-shell,
+        #arenaWrap,
+        #arenaStage,
+        [data-sc-arena]
+    ),
+    .battle-view > canvas:not(#lobbyAtmoCanvas) {
+        width: min(
+            100%,
+            calc(
+                (100dvh - var(--sc-battle-chrome))
+                * var(--arena-width, 820) / 580
+            )
+        );
+
+        aspect-ratio: var(--arena-width, 820) / 580;
+    }
+
+    .battle-hud {
+        padding-block: 4px;
+        min-height: 44px;
+    }
+
+    #ctrl {
+        padding-block: 3px;
+    }
+}
+
+/* ------------------------------------------------------------
+   17. 无障碍：减少动态效果
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+    #lobby > #lobbyAtmoCanvas {
+        display: none !important;
+    }
+
+    #lobby :is(
+        #startBtn,
+        #practiceBtn,
+        #blessBtn,
+        .ql-biome-card,
+        .ql-pill,
+        [data-sc-primary]
+    ),
+    #ctrl button,
+    #draft .dcard,
+    .topbar button {
+        transition: none !important;
+        animation: none !important;
+        translate: none !important;
+    }
+
+    #lobby :is(
+        #startBtn,
+        [data-sc-primary]
+    )::after {
+        animation: none !important;
+        opacity: 0 !important;
+    }
+}
+
+/* ------------------------------------------------------------
+   18. StepCanvas × Topic 1 实机 DOM 精准对齐桥接层
+   ------------------------------------------------------------ */
+#lobby {
+    padding: 0;
+}
+#lobby .lobby-shell {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(10px, 1.6vh, 18px);
+}
+#lobby .lobby-hero {
+    max-width: 490px;
+}
+#lobby .lobby-brand-row {
+    align-items: center;
+    gap: 14px;
+}
+#lobby .title-plaque:has(.logo-seal) .logo {
+    padding-inline-end: 0;
+}
+#lobby .title-plaque:has(.logo-seal) .logo::after {
+    display: none;
+}
+#lobby .stat-line {
+    width: min(100%, 490px);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+#lobby .stat-chip {
+    background: rgba(7, 17, 20, 0.36);
+    border: 0;
+    border-inline-start: 2px solid var(--sc-gold-55);
+    border-radius: 0 4px 4px 0;
+    padding: 6px 10px;
+}
+#lobby .stat-chip .k {
+    color: var(--sc-paper-68);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+}
+#lobby .stat-chip .v {
+    color: var(--sc-paper);
+    font-family: var(--sc-serif);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+#lobby #quickLoadoutBar {
+    background: rgba(7, 17, 20, 0.26);
+    border: 0;
+    border-block: 1px solid var(--sc-gold-24);
+    border-radius: 4px;
+    padding: 10px 8px;
+}
+#lobby .ql-biome-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+#lobby .lobby-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+#lobby .lobby-sub-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+}
+#lobby #dailyBtn {
+    min-height: 44px;
+    min-width: 0;
+    padding: 9px 12px;
+    color: var(--sc-gold);
+    background: linear-gradient(110deg, rgba(229, 193, 108, 0.16), rgba(7, 17, 20, 0.44));
+    border: 1px solid var(--sc-gold-55);
+    border-radius: 5px;
+    font-family: var(--sc-serif);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    box-shadow: inset 0 1px 0 rgba(244, 242, 234, 0.08);
+    transition: translate .26s var(--sc-spring), background-color .2s var(--sc-ease), border-color .2s var(--sc-ease);
+}
+#lobby #dailyBtn:hover {
+    border-color: var(--sc-gold);
+    background: linear-gradient(110deg, rgba(229, 193, 108, 0.24), rgba(7, 17, 20, 0.56));
+}
+
+/* 战斗舞台：居中大气 + 精简墨玉战况带 + 清晰武学坞（1280×800 首屏完整露出 HUD+战场+底栏） */
+.arena.battle-view {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    min-width: min(960px, calc(100vw - 24px));
+    max-width: min(1160px, calc(100vw - 24px));
+    padding: 5px 10px 6px;
+    gap: 5px;
+}
+.arena.battle-view > #game {
+    width: min(100%, calc((100dvh - 220px) * var(--arena-width, 820) / 580));
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: var(--arena-width, 820) / 580;
+    margin-inline: auto;
+    border: 1px solid var(--sc-gold-40);
+    border-radius: 7px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
+}
+.arena.battle-view .battle-hud {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    padding: 4px 12px;
+    gap: 3px;
+}
+.arena.battle-view .battle-top-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+.arena.battle-view .battle-hud .hud-hero-avatar {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+}
+.arena.battle-view .battle-stats {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    min-width: 0;
+}
+.arena.battle-view .battle-stat {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 1px 10px;
+}
+.arena.battle-view .battle-stat + .battle-stat {
+    border-inline-start: 1px solid var(--sc-gold-24);
+}
+.arena.battle-view .battle-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 2px 4px 0;
+    margin-top: 0;
+    min-height: 22px;
+    background: transparent;
+    border: 0;
+    border-top: 1px solid rgba(229, 193, 108, 0.14);
+}
+.arena.battle-view #ctrl.show {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    width: 100%;
+    max-width: 100%;
+    padding: 4px 10px;
+    gap: 8px;
+}
+.arena.battle-view #ctrl #tacticalBar {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap !important;
+    gap: 7px !important;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.arena.battle-view #ctrl #tacticalBar > button {
+    min-height: 38px;
+    padding: 5px 10px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+.arena.battle-view #ctrl #healBtn {
+    color: var(--sc-paper-88);
+    background: linear-gradient(145deg, rgba(179, 58, 43, 0.22), rgba(7, 17, 20, 0.82));
+    border: 1px solid rgba(229, 193, 108, 0.34);
+    font-family: var(--sc-sans);
+    font-size: 12px;
+    font-weight: 700;
+}
+.arena.battle-view #ctrl .sub-util {
+    min-height: 34px;
+    padding: 4px 9px;
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+/* 三选一宣纸法宝玉牒：确保画幅与深墨文字高对比度 */
+#draft .draft-cards {
+    max-width: 880px;
+}
+#draft .dcard {
+    padding: 18px 16px 16px;
+    text-align: center;
+    align-items: center;
+}
+#draft .dcard .spell-print {
+    width: 100%;
+    height: clamp(104px, 15vh, 146px);
+    margin: 0 0 8px;
+    border-radius: 5px;
+    border: 1px solid rgba(138, 105, 42, 0.52);
+    box-shadow: 0 4px 12px rgba(7, 17, 20, 0.22);
+}
+#draft .dcard .dribbon {
+    top: 24px;
+    left: 24px;
+    background: rgba(7, 17, 20, 0.86);
+    color: var(--sc-paper);
+    border: 1px solid rgba(229, 193, 108, 0.58);
+}
+#draft .dcard .dribbon.evo {
+    background: linear-gradient(90deg, #9d2e22, #b33a2b, #9d2e22);
+    color: #fffdf7;
+    border-color: var(--sc-gold);
+}
+#draft .dcard .dkey-hint {
+    top: 24px;
+    right: 24px;
+    background: rgba(7, 17, 20, 0.84);
+    color: var(--sc-gold);
+}
+#draft .dcard .dname {
+    color: #071114;
+    font-size: 19px;
+    letter-spacing: 0.04em;
+}
+#draft .dcard .dlv-pill {
+    background: rgba(16, 66, 56, 0.11);
+    color: #0f4438;
+    border: 1px solid rgba(16, 66, 56, 0.30);
+    font-weight: 800;
+}
+#draft .dcard.evo-ready .dlv-pill {
+    background: rgba(179, 58, 43, 0.12);
+    color: #8f2418;
+    border-color: rgba(179, 58, 43, 0.42);
+}
+#draft .dcard .ddelta {
+    background: rgba(7, 17, 20, 0.06);
+    color: #102428;
+    border: 1px solid rgba(7, 17, 20, 0.14);
+    font-family: var(--sc-sans);
+    font-weight: 700;
+}
+#draft .dcard.evo-ready .ddelta {
+    background: rgba(229, 193, 108, 0.24);
+    color: #5b220c;
+    border-color: rgba(179, 58, 43, 0.38);
+}
+#draft .dcard .dsynergy {
+    background: rgba(14, 74, 61, 0.08);
+    color: #0e4a3d;
+    border: 1px solid rgba(14, 74, 61, 0.24);
+    font-family: var(--sc-sans);
+}
+#draft .dcard .dsynergy.ready {
+    background: rgba(179, 58, 43, 0.11);
+    color: #8f2418;
+    border-color: rgba(179, 58, 43, 0.40);
+}
+#draft .dcard .dpip {
+    background: rgba(7, 17, 20, 0.12);
+    border-color: rgba(138, 105, 42, 0.56);
+}
+#draft .dcard .dpip.on {
+    background: #1b7358;
+    border-color: #0f4438;
+}
+#draft .dcard .dpip.next {
+    background: #b33a2b;
+    border-color: #7c2015;
+}
+
+@media (max-width: 650px) {
+    #lobby .lobby-shell {
+        padding: 14px 12px 18px;
+    }
+    #lobby #dailyBtn,
+    #lobby #practiceBtn {
+        min-height: 44px;
+        height: auto;
+        padding: 8px 6px;
+        font-size: 12.5px;
+        line-height: 1.3;
+        letter-spacing: 0.02em;
+    }
+    #lobby .stat-line {
+        gap: 6px;
+    }
+    #lobby .stat-chip {
+        padding: 5px 7px;
+    }
+    #lobby .stat-chip .v {
+        font-size: 17px;
+    }
+    .arena.battle-view {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        padding: 4px 5px 6px;
+    }
+    .arena.battle-view > #game {
+        width: 100%;
+        height: auto;
+    }
+    .arena.battle-view .battle-hud {
+        padding: 5px 7px;
+        gap: 3px;
+    }
+    .arena.battle-view .battle-top-row {
+        gap: 8px;
+        align-items: center;
+    }
+    .arena.battle-view .battle-hud .hud-hero-avatar {
+        flex: 0 0 32px;
+        width: 32px;
+        height: 32px;
+    }
+    .arena.battle-view .battle-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 3px 8px;
+    }
+    .arena.battle-view .battle-stat {
+        padding: 1px 4px;
+    }
+    .arena.battle-view .battle-stat:nth-child(2) {
+        grid-column: 1 / -1;
+        order: -1;
+        border-inline-start: 0;
+        border-bottom: 1px solid rgba(229, 193, 108, 0.18);
+        padding: 1px 4px 3px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+    }
+    .arena.battle-view .battle-stat:nth-child(2) meter {
+        display: none;
+    }
+    .arena.battle-view .battle-stat:nth-child(1) {
+        border-inline-start: 0;
+    }
+    .arena.battle-view .battle-stat strong,
+    .arena.battle-view #hudWave {
+        white-space: nowrap;
+        font-size: 13px;
+    }
+    .arena.battle-view #ctrl.show {
+        padding: 5px 6px;
+        gap: 5px;
+    }
+    .arena.battle-view #ctrl #healBtn,
+    .arena.battle-view #ctrl #mouseFollowBtn,
+    .arena.battle-view #ctrl #perfHudBtn,
+    .arena.battle-view #ctrl #codexBtn {
+        display: none;
+    }
+    .arena.battle-view #ctrl #tacticalBar > button {
+        flex: 1 1 0;
+        min-height: 40px;
+        padding: 4px 3px;
+        font-size: 11.5px;
+        letter-spacing: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    #draft .dcard {
+        display: grid;
+        grid-template-columns: min(24vw, 96px) minmax(0, 1fr);
+        grid-template-rows: auto auto auto auto;
+        gap: 4px 10px;
+        text-align: left;
+        align-items: start;
+        padding: 10px;
+    }
+    #draft .dcard .spell-print {
+        grid-column: 1;
+        grid-row: 1 / 5;
+        height: 100%;
+        min-height: 82px;
+        margin: 0;
+    }
+    #draft .dcard .dribbon {
+        position: static;
+        grid-column: 2;
+        justify-self: start;
+    }
+    #draft .dcard .dname {
+        justify-content: flex-start;
+        font-size: 16px;
+    }
+    #draft .dcard .ddelta,
+    #draft .dcard .dsynergy {
+        padding: 3px 6px;
+        font-size: 11px;
+    }
+}
+
+</style>
 </head>
 <body>
 
@@ -995,7 +4461,7 @@ if (!window.LingzhuAI) {
     <div class="battle-hud" aria-label="战况">
       <div class="practice-kicker">身法演练 · 青冥妖剑尊</div>
       <div class="battle-top-row">
-        <img class="hud-hero-avatar" src="./assets/ui_hero_portrait.webp" alt="剑仙状态头像" onerror="this.onerror=null;this.src='./assets/hero_avatar.png'" />
+        <img class="hud-hero-avatar hud-avatar" src="./assets/ui_hero_portrait.webp" alt="剑仙状态头像" onerror="this.onerror=null;this.src='./assets/hero_avatar.png'" />
         <div class="battle-stats">
           <div class="battle-stat"><span>气血</span><strong id="hudHpText"></strong><meter id="hudHp" min="0" max="100" value="100" aria-label="生命"></meter></div>
           <div class="battle-stat"><span id="hudWaveLabel">波次</span><strong id="hudWave"></strong><meter id="hudWaveTime" min="0" max="18" value="0" aria-label="波次进度"></meter></div>
@@ -1081,7 +4547,7 @@ if (!window.LingzhuAI) {
 
           <div class="lobby-actions">
             <p id="gameDemoIntro" hidden>先练一次侧向瞬身：闪出首领红线后即可直接出征无尽试炼。</p>
-            <button class="big-btn" onclick="startRun('endless')">踏入无尽试炼　→</button>
+            <button class="big-btn" data-sc-primary="true" onclick="startRun('endless')">踏入无尽试炼　→</button>
             <div class="lobby-sub-actions">
               <button class="big-btn gold" id="dailyBtn" onclick="tryDaily()">每日公平试炼（D2）</button>
               <button class="big-btn ghost" id="practiceBtn" onclick="startRun('practice')">十秒闪避演练</button>
@@ -1901,6 +5367,7 @@ function selectBiome(id, btnEl) {
     if (selectedBiome === 'volcano') lb.classList.add('theme-volcano');
     else if (selectedBiome === 'star') lb.classList.add('theme-star');
   }
+  window.StepCanvasLobbyAtmo?.syncBiome();
 }
 function selectSect(id, btnEl) {
   selectedSect = id || 'orb_master';
@@ -1962,6 +5429,7 @@ function toggleCodexOverlay() {
 }
 
 let phase = 'lobby'; // lobby | play | draft | over | pause
+window.StepCanvasLobbySource = { phase: () => phase, biome: () => selectedBiome };
 let run = null, player = null, enemies = [], eBullets = [], pBullets = [], gems = [], arenaProps = [], chests = [], mapZones = [], orbTrails = [], obstacles = [], skySwords = [], groundScars = [], meteorMarks = [], bossBeams = [], fx = {};
 let stuckSwords = [], recalledSwords = [], reflectedBullets = [], swordWaves = [], soulWisps = [], realmPortal = null, portalFade = 0;
 let cam = { x: WORLD_W / 2 - W / 2, y: WORLD_H / 2 - H / 2 };
@@ -2166,6 +5634,7 @@ function startRun(mode = 'endless') {
   $('arena').classList.toggle('practice-view', isPractice);
   $('practiceAnnouncement').textContent = '';
   phase = 'play';
+  window.StepCanvasLobbyAtmo?.refresh();
   updateBattleHud();
   cv.focus({ preventScroll: true });
   if (isPractice) return;
@@ -2202,6 +5671,7 @@ function exitPractice() {
   $('arena').classList.remove('battle-view', 'practice-view');
   $('practiceAnnouncement').textContent = '';
   $('lobby').classList.add('show');
+  window.StepCanvasLobbyAtmo?.refresh();
   $('practiceBtn').focus({ preventScroll: true });
 }
 
@@ -2887,6 +6357,7 @@ function quitToLobbyFromPause() {
   keys = {};
   releaseMovement({});
   $('lobby').classList.add('show');
+  window.StepCanvasLobbyAtmo?.refresh();
   renderAll();
 }
 function togglePause(showMenu = true) {
@@ -3402,6 +6873,7 @@ function claimGold(mult, replay = false) {
   $('lobby').classList.add('show');
   phase = 'lobby';
   $('arena').classList.remove('battle-view');
+  window.StepCanvasLobbyAtmo?.refresh();
   if (replay) startRun('endless');
   else renderAll();
 }
@@ -4383,10 +7855,12 @@ function updateCombatPresentation(dt) {
   if (ub) {
     const ready = player.ultCharge >= 100;
     ub.classList.toggle('ult-ready', ready);
+    ub.dataset.ready = String(ready);
     ub.style.setProperty('--fill-pct', `${Math.min(100, Math.floor(player.ultCharge))}%`);
     ub.style.setProperty('--fill-col', ready ? '#e5c16c' : '#67d8d0');
-    const label = ready ? (touchControls.matches ? '释放绝技' : '万剑归宗 · 满气 [空格]')
-      : (touchControls.matches ? '绝技 ' : '万剑归宗 ') + Math.floor(player.ultCharge) + '%';
+    const compactCtrl = touchControls.matches || window.innerWidth <= 650;
+    const label = ready ? (compactCtrl ? '绝技满' : '万剑归宗 · 满气 [空格]')
+      : (compactCtrl ? '绝技 ' : '万剑归宗 ') + Math.floor(player.ultCharge) + '%';
     if (ub.textContent !== label) ub.textContent = label;
   }
   const db = $('dashBtn');
@@ -4395,7 +7869,8 @@ function updateCombatPresentation(dt) {
     const cdPct = run.dashCd > 0 ? Math.max(0, 100 - Math.round((run.dashCd / 2.4) * 100)) : 100;
     db.style.setProperty('--fill-pct', `${cdPct}%`);
     db.style.setProperty('--fill-col', '#52d1a2');
-    const label = run.dashCd > 0 ? `瞬身 ${run.dashCd.toFixed(1)}s` : (touchControls.matches ? '瞬身闪避' : '极限瞬身 [Shift]');
+    const compactCtrlD = touchControls.matches || window.innerWidth <= 650;
+    const label = run.dashCd > 0 ? `瞬身 ${run.dashCd.toFixed(1)}s` : (compactCtrlD ? '瞬身' : '极限瞬身 [Shift]');
     if (db.textContent !== label) db.textContent = label;
   }
   const sb = $('slashBtn');
@@ -4403,7 +7878,8 @@ function updateCombatPresentation(dt) {
     const nextStep = ((player.swingCombo || 0) % 3) + 1;
     sb.style.setProperty('--fill-pct', `${Math.round((nextStep / 3) * 100)}%`);
     sb.style.setProperty('--fill-col', nextStep === 3 ? '#e5c16c' : '#67d8d0');
-    const sLabel = touchControls.matches ? `剑第${nextStep}式` : `${nextStep === 3 ? '新月剑气' : `破招第${nextStep}式`} [J]`;
+    const compactCtrlS = touchControls.matches || window.innerWidth <= 650;
+    const sLabel = compactCtrlS ? `剑第${nextStep}式` : `${nextStep === 3 ? '新月剑气' : `破招第${nextStep}式`} [J]`;
     if (sb.textContent !== sLabel) sb.textContent = sLabel;
   }
   const rb = $('recallBtn');
@@ -4414,9 +7890,10 @@ function updateCombatPresentation(dt) {
     rb.classList.toggle('recall-hot', swCnt >= 5);
     rb.style.setProperty('--fill-pct', `${Math.min(100, swCnt * 12.5)}%`);
     rb.style.setProperty('--fill-col', swCnt >= 5 ? '#e5c16c' : '#67d8d0');
+    const compactCtrlR = touchControls.matches || window.innerWidth <= 650;
     const label = swCnt > 0
-      ? (touchControls.matches ? `归鞘 ×${swCnt}` : `万剑归鞘 ×${swCnt} [E]`)
-      : (touchControls.matches ? '归鞘' : '万剑归鞘 [E]');
+      ? (compactCtrlR ? `归鞘×${swCnt}` : `万剑归鞘 ×${swCnt} [E]`)
+      : (compactCtrlR ? '归鞘' : '万剑归鞘 [E]');
     if (rb.textContent !== label) rb.textContent = label;
   }
   const hb = $('healBtn');
@@ -5690,6 +9167,2526 @@ if (new URLSearchParams(location.search).get('demo') === 'practice') {
   startRun('practice');
 }
 requestAnimationFrame(loop);
+</script>
+<script id="stepcanvas-lobby-atmosphere">
+(() => {
+    "use strict";
+
+    /* ========================================================
+       STEPCANVAS · 宋韵动态大厅
+       独立环境层 / 可重复注入 / 可销毁
+       ======================================================== */
+
+    const API_KEY = "StepCanvasLobbyAtmo";
+
+    function boot() {
+        const lobby = document.getElementById("lobby");
+
+        if (!lobby) {
+            console.warn(
+                "[StepCanvas] 未找到 #lobby，动态大厅未初始化。"
+            );
+            return;
+        }
+
+        /*
+           重复注入保护。
+           避免重复 RAF、重复观察器、重复 Canvas。
+        */
+        if (
+            window[API_KEY] &&
+            typeof window[API_KEY].destroy === "function"
+        ) {
+            window[API_KEY].destroy();
+        }
+
+        const previousCanvas =
+            document.getElementById("lobbyAtmoCanvas");
+
+        if (previousCanvas) {
+            previousCanvas.remove();
+        }
+
+        const shell = lobby.querySelector(".lobby-shell");
+
+        const canvas = document.createElement("canvas");
+
+        canvas.id = "lobbyAtmoCanvas";
+        canvas.setAttribute("aria-hidden", "true");
+        canvas.setAttribute("role", "presentation");
+
+        canvas.hidden = true;
+
+        Object.assign(canvas.style, {
+            position: "absolute",
+            inset: "0",
+            width: "100%",
+            height: "100%",
+            pointerEvents: "none",
+            userSelect: "none",
+            zIndex: "0",
+            background: "transparent"
+        });
+
+        /*
+           仅在原容器为 static 时补充定位上下文。
+           不改写原有 fixed / absolute / sticky 定位。
+        */
+        const originalInlinePosition = lobby.style.position;
+
+        const patchedPosition =
+            getComputedStyle(lobby).position === "static";
+
+        if (patchedPosition) {
+            lobby.style.position = "relative";
+        }
+
+        if (shell && shell.parentElement === lobby) {
+            lobby.insertBefore(canvas, shell);
+        } else {
+            lobby.prepend(canvas);
+        }
+
+        const ctx = canvas.getContext("2d", {
+            alpha: true
+        });
+
+        if (!ctx) {
+            canvas.remove();
+
+            if (patchedPosition) {
+                lobby.style.position = originalInlinePosition;
+            }
+
+            return;
+        }
+
+        /* ----------------------------------------------------
+           A. 唯一需要根据原画微调的视觉参数
+           ---------------------------------------------------- */
+        const CONFIG = Object.freeze({
+            targetFPS: 60,
+
+            maxDPR: 2,
+
+            /*
+               限制高分屏大厅 Canvas 的像素规模。
+               避免 4K 屏幕造成不必要的填充负担。
+            */
+            maxPixels: 2600000,
+
+            desktop: {
+                heroX: 0.735,
+                heroY: 0.395,
+
+                ringRadius: 0.265,
+
+                protectWidth: 0.085,
+                protectHeight: 0.285,
+
+                leaves: 11,
+                petals: 8,
+
+                embers: 30,
+
+                stars: 40,
+                constellations: 4
+            },
+
+            mobile: {
+                heroX: 0.73,
+                heroY: 0.255,
+
+                ringRadius: 0.235,
+
+                protectWidth: 0.17,
+                protectHeight: 0.19,
+
+                leaves: 6,
+                petals: 4,
+
+                embers: 16,
+
+                stars: 22,
+                constellations: 2
+            },
+
+            opacity: {
+                ring: 0.25,
+                innerRing: 0.25,
+                leaf: 0.52,
+                petal: 0.55,
+                fog: 0.16,
+
+                ember: 0.72,
+                heat: 0.21,
+
+                star: 0.67,
+                link: 0.19
+            }
+        });
+
+        const TAU = Math.PI * 2;
+
+        const FRAME_MS = 1000 / CONFIG.targetFPS;
+
+        const MOTION_QUERY =
+            window.matchMedia(
+                "(prefers-reduced-motion: reduce)"
+            );
+
+        const COLORS = Object.freeze({
+            ink: "#071114",
+            jade: "#52d1a2",
+            paper: "#f4f2ea",
+            gold: "#e5c16c",
+            seal: "#B33A2B"
+        });
+
+        const BIOMES = Object.freeze([
+            "mountain",
+            "volcano",
+            "star"
+        ]);
+
+        const ACTIVE_CARD_SELECTOR = [
+            ".active",
+            ".selected",
+            ".is-selected",
+            ".on",
+            ".chosen",
+            '[aria-selected="true"]',
+            '[aria-pressed="true"]',
+            '[data-active="true"]'
+        ].join(",");
+
+        /* ----------------------------------------------------
+           B. 状态读取：只读，不侵入原有游戏逻辑
+           ---------------------------------------------------- */
+
+        /*
+           支持三种接入形式：
+
+           1. 原游戏使用全局 let phase / var phase。
+           2. 原游戏使用 window.phase。
+           3. 原游戏在闭包或模块中，通过以下接口暴露只读状态：
+
+           window.StepCanvasLobbySource = {
+               phase: () => phase,
+               biome: () => selectedBiome
+           };
+
+           无法读取 phase 时不启动动画。
+           避免进入战斗后背景仍持续绘制。
+        */
+        function readPhase() {
+            try {
+                const source =
+                    window.StepCanvasLobbySource;
+
+                if (
+                    source &&
+                    typeof source.phase === "function"
+                ) {
+                    return source.phase();
+                }
+
+                if (typeof phase !== "undefined") {
+                    return phase;
+                }
+
+                return window.phase;
+            } catch {
+                return undefined;
+            }
+        }
+
+        function normalizeBiome(value) {
+            if (
+                value &&
+                typeof value === "object"
+            ) {
+                value =
+                    value.id ??
+                    value.key ??
+                    value.biome ??
+                    value.name;
+            }
+
+            if (typeof value === "number") {
+                return BIOMES[value] || null;
+            }
+
+            if (typeof value !== "string") {
+                return null;
+            }
+
+            const name =
+                value.trim().toLowerCase();
+
+            if (
+                name === "mountain" ||
+                name === "青冥仙山" ||
+                name === "0"
+            ) {
+                return "mountain";
+            }
+
+            if (
+                name === "volcano" ||
+                name === "赤焰幽冥" ||
+                name === "1"
+            ) {
+                return "volcano";
+            }
+
+            if (
+                name === "star" ||
+                name === "雷霆星海" ||
+                name === "2"
+            ) {
+                return "star";
+            }
+
+            return null;
+        }
+
+        function readBiome() {
+            /*
+               优先使用显式接入的游戏真实状态。
+            */
+            try {
+                const source =
+                    window.StepCanvasLobbySource;
+
+                if (
+                    source &&
+                    typeof source.biome === "function"
+                ) {
+                    const value =
+                        normalizeBiome(source.biome());
+
+                    if (value) {
+                        return value;
+                    }
+                }
+            } catch {
+                // 继续使用原生 DOM 钩子。
+            }
+
+            const cards = Array.from(
+                lobby.querySelectorAll(".ql-biome-card")
+            );
+
+            const activeIndex = cards.findIndex(
+                card => card.matches(ACTIVE_CARD_SELECTOR)
+            );
+
+            if (activeIndex >= 0) {
+                const card = cards[activeIndex];
+
+                const directValue = normalizeBiome(
+                    card.dataset.biome ??
+                    card.dataset.id ??
+                    card.dataset.key ??
+                    card.dataset.value ??
+                    card.getAttribute("value")
+                );
+
+                if (directValue) {
+                    return directValue;
+                }
+
+                const text = card.textContent || "";
+
+                if (text.includes("青冥仙山")) {
+                    return "mountain";
+                }
+
+                if (text.includes("赤焰幽冥")) {
+                    return "volcano";
+                }
+
+                if (text.includes("雷霆星海")) {
+                    return "star";
+                }
+
+                return BIOMES[activeIndex] || "mountain";
+            }
+
+            const dataValue = normalizeBiome(
+                lobby.dataset.biome
+            );
+
+            if (dataValue) {
+                return dataValue;
+            }
+
+            try {
+                if (typeof selectedBiome !== "undefined") {
+                    const value =
+                        normalizeBiome(selectedBiome);
+
+                    if (value) {
+                        return value;
+                    }
+                }
+            } catch {
+                // 继续使用默认秘境。
+            }
+
+            return "mountain";
+        }
+
+        /* ----------------------------------------------------
+           C. 数学原语与确定性随机种子
+           ---------------------------------------------------- */
+        function clamp(value, min, max) {
+            return Math.max(min, Math.min(max, value));
+        }
+
+        function fract(value) {
+            return value - Math.floor(value);
+        }
+
+        function smoothstep(edge0, edge1, x) {
+            const t = clamp(
+                (x - edge0) / (edge1 - edge0),
+                0,
+                1
+            );
+
+            return t * t * (3 - 2 * t);
+        }
+
+        /*
+           生命周期双端衰减。
+           粒子经过画面边缘时自然隐去，
+           不出现突然生成和突然消失。
+        */
+        function lifeEnvelope(t) {
+            return (
+                smoothstep(0, 0.13, t) *
+                (1 - smoothstep(0.70, 1, t))
+            );
+        }
+
+        /*
+           有种子的伪随机函数。
+           每次打开大厅，原画构图稳定，
+           不会因为重新 resize 而产生突变。
+        */
+        function createRandom(seed) {
+            let state = seed >>> 0;
+
+            return function random() {
+                state += 0x6D2B79F5;
+
+                let t = state;
+
+                t = Math.imul(
+                    t ^ (t >>> 15),
+                    t | 1
+                );
+
+                t ^= t + Math.imul(
+                    t ^ (t >>> 7),
+                    t | 61
+                );
+
+                return (
+                    (t ^ (t >>> 14)) >>> 0
+                ) / 4294967296;
+            };
+        }
+
+        function generateItems(count, seed, factory) {
+            const random = createRandom(seed);
+
+            return Array.from(
+                { length: count },
+                (_, index) => factory(random, index)
+            );
+        }
+
+        /* ----------------------------------------------------
+           D. 运行状态
+           ---------------------------------------------------- */
+        let W = 1;
+        let H = 1;
+        let DPR = 1;
+
+        let mobile = false;
+        let layout = CONFIG.desktop;
+
+        let heroX = 0;
+        let heroY = 0;
+        let ringR = 0;
+
+        let biome = "mountain";
+
+        let rafId = 0;
+        let running = false;
+        let destroyed = false;
+
+        let elapsed = 0;
+        let startedAt = 0;
+        let nextFrameAt = 0;
+
+        let renderedFrames = 0;
+
+        let outerRing = null;
+        let innerRing = null;
+        let ringCacheKey = "";
+
+        let resizeObserver = null;
+        let cardObserver = null;
+        let lobbyObserver = null;
+
+        /* ----------------------------------------------------
+           E. 离屏缓存工具
+           ---------------------------------------------------- */
+        function createSurface(
+            width,
+            height,
+            pixelRatio,
+            draw
+        ) {
+            const surface =
+                document.createElement("canvas");
+
+            surface.width = Math.max(
+                1,
+                Math.ceil(width * pixelRatio)
+            );
+
+            surface.height = Math.max(
+                1,
+                Math.ceil(height * pixelRatio)
+            );
+
+            const g = surface.getContext("2d", {
+                alpha: true
+            });
+
+            if (!g) {
+                return null;
+            }
+
+            g.setTransform(
+                surface.width / width,
+                0,
+                0,
+                surface.height / height,
+                0,
+                0
+            );
+
+            draw(g, width, height);
+
+            return surface;
+        }
+
+        /*
+           柔性云雾纹理。
+           仅初始化时创建渐变，每帧只执行 drawImage。
+        */
+        function createMistSprite(rgb) {
+            return createSurface(
+                384,
+                160,
+                1,
+                (g, width, height) => {
+                    const random =
+                        createRandom(81263);
+
+                    for (let i = 0; i < 13; i++) {
+                        const x =
+                            width * (.16 + random() * .68);
+
+                        const y =
+                            height * (.36 + random() * .28);
+
+                        const radius =
+                            31 + random() * 38;
+
+                        g.save();
+
+                        g.translate(x, y);
+                        g.scale(1.28, .72);
+
+                        const gradient =
+                            g.createRadialGradient(
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                radius
+                            );
+
+                        gradient.addColorStop(
+                            0,
+                            `rgba(${rgb},.22)`
+                        );
+
+                        gradient.addColorStop(
+                            .42,
+                            `rgba(${rgb},.12)`
+                        );
+
+                        gradient.addColorStop(
+                            1,
+                            `rgba(${rgb},0)`
+                        );
+
+                        g.fillStyle = gradient;
+
+                        g.fillRect(
+                            -radius,
+                            -radius,
+                            radius * 2,
+                            radius * 2
+                        );
+
+                        g.restore();
+                    }
+                }
+            );
+        }
+
+        function createSoftSpot(rgb) {
+            return createSurface(
+                128,
+                128,
+                1,
+                (g) => {
+                    const gradient =
+                        g.createRadialGradient(
+                            64,
+                            64,
+                            0,
+                            64,
+                            64,
+                            64
+                        );
+
+                    gradient.addColorStop(
+                        0,
+                        `rgba(${rgb},.88)`
+                    );
+
+                    gradient.addColorStop(
+                        .30,
+                        `rgba(${rgb},.46)`
+                    );
+
+                    gradient.addColorStop(
+                        .68,
+                        `rgba(${rgb},.12)`
+                    );
+
+                    gradient.addColorStop(
+                        1,
+                        `rgba(${rgb},0)`
+                    );
+
+                    g.fillStyle = gradient;
+                    g.fillRect(0, 0, 128, 128);
+                }
+            );
+        }
+
+        /*
+           主体保护遮罩。
+           使用 destination-out 仅削弱环境层，
+           不会擦除大厅背景原画。
+        */
+        const heroMask = createSurface(
+            256,
+            256,
+            1,
+            (g) => {
+                const gradient =
+                    g.createRadialGradient(
+                        128,
+                        128,
+                        0,
+                        128,
+                        128,
+                        128
+                    );
+
+                gradient.addColorStop(
+                    0,
+                    "rgba(0,0,0,.98)"
+                );
+
+                gradient.addColorStop(
+                    .44,
+                    "rgba(0,0,0,.91)"
+                );
+
+                gradient.addColorStop(
+                    .75,
+                    "rgba(0,0,0,.46)"
+                );
+
+                gradient.addColorStop(
+                    1,
+                    "rgba(0,0,0,0)"
+                );
+
+                g.fillStyle = gradient;
+                g.fillRect(0, 0, 256, 256);
+            }
+        );
+
+        const mountainMist =
+            createMistSprite("244,242,234");
+
+        const jadeMist =
+            createMistSprite("82,209,162");
+
+        const volcanicMist =
+            createMistSprite("179,58,43");
+
+        const emberSpot =
+            createSoftSpot("229,193,108");
+
+        const heatSpot =
+            createSoftSpot("179,58,43");
+
+        /* ----------------------------------------------------
+           F. 太虚八卦星环离屏绘制
+           ---------------------------------------------------- */
+
+        function drawCircle(g, radius, alpha, width) {
+            g.globalAlpha = alpha;
+            g.lineWidth = width;
+
+            g.beginPath();
+            g.arc(0, 0, radius, 0, TAU);
+            g.stroke();
+        }
+
+        function buildRing(radius, inner = false) {
+            const padding = 7;
+            const size = (radius + padding) * 2;
+
+            return createSurface(
+                size,
+                size,
+                Math.min(DPR, 1.75),
+                (g) => {
+                    g.translate(size / 2, size / 2);
+
+                    g.strokeStyle = COLORS.gold;
+                    g.fillStyle = COLORS.gold;
+
+                    g.lineCap = "round";
+                    g.lineJoin = "round";
+
+                    const r = radius;
+
+                    if (!inner) {
+                        drawCircle(g, r * .994, .65, .75);
+                        drawCircle(g, r * .964, .40, .62);
+                        drawCircle(g, r * .795, .42, .66);
+
+                        /*
+                           96 道刻度。
+                           每十二道为一宫，每三道为一小节。
+                        */
+                        for (let i = 0; i < 96; i++) {
+                            const angle =
+                                i / 96 * TAU;
+
+                            const main = i % 12 === 0;
+                            const medium = i % 3 === 0;
+
+                            const outer = r * .955;
+
+                            const length =
+                                main
+                                    ? r * .052
+                                    : medium
+                                        ? r * .028
+                                        : r * .013;
+
+                            g.globalAlpha =
+                                main
+                                    ? .85
+                                    : medium
+                                        ? .52
+                                        : .29;
+
+                            g.lineWidth =
+                                main ? 1.1 : .62;
+
+                            g.beginPath();
+
+                            g.moveTo(
+                                Math.cos(angle) * outer,
+                                Math.sin(angle) * outer
+                            );
+
+                            g.lineTo(
+                                Math.cos(angle) *
+                                    (outer - length),
+
+                                Math.sin(angle) *
+                                    (outer - length)
+                            );
+
+                            g.stroke();
+                        }
+
+                        /*
+                           八个三爻图形。
+                           使用几何线条而非依赖字体的八卦字符。
+                        */
+                        const trigrams = [
+                            7, 3, 5, 1,
+                            6, 2, 4, 0
+                        ];
+
+                        for (let i = 0; i < 8; i++) {
+                            const angle =
+                                i / 8 * TAU;
+
+                            const code = trigrams[i];
+
+                            g.save();
+
+                            g.rotate(angle);
+                            g.translate(0, -r * .862);
+
+                            const half = r * .047;
+                            const gap = r * .011;
+
+                            g.strokeStyle = COLORS.gold;
+                            g.globalAlpha = .78;
+                            g.lineWidth = clamp(
+                                r * .0058,
+                                .72,
+                                1.5
+                            );
+
+                            for (let j = 0; j < 3; j++) {
+                                const y =
+                                    (j - 1) * r * .021;
+
+                                const solid =
+                                    (code >> j) & 1;
+
+                                g.beginPath();
+
+                                if (solid) {
+                                    g.moveTo(-half, y);
+                                    g.lineTo(half, y);
+                                } else {
+                                    g.moveTo(-half, y);
+                                    g.lineTo(-gap, y);
+
+                                    g.moveTo(gap, y);
+                                    g.lineTo(half, y);
+                                }
+
+                                g.stroke();
+                            }
+
+                            g.restore();
+                        }
+
+                        /*
+                           八方小菱形定位符。
+                        */
+                        for (let i = 0; i < 8; i++) {
+                            g.save();
+
+                            g.rotate(i / 8 * TAU);
+
+                            g.translate(0, -r * .993);
+                            g.rotate(Math.PI / 4);
+
+                            g.globalAlpha = .80;
+
+                            const side = clamp(
+                                r * .019,
+                                2,
+                                4
+                            );
+
+                            g.fillRect(
+                                -side / 2,
+                                -side / 2,
+                                side,
+                                side
+                            );
+
+                            g.restore();
+                        }
+                    } else {
+                        /*
+                           内环不重复八卦，使用断续圆弧，
+                           形成不同转速与空间层次。
+                        */
+                        drawCircle(g, r * .72, .36, .68);
+
+                        for (let i = 0; i < 8; i++) {
+                            const a = i / 8 * TAU;
+
+                            g.globalAlpha = .52;
+                            g.lineWidth = .8;
+
+                            g.beginPath();
+
+                            g.arc(
+                                0,
+                                0,
+                                r * .675,
+                                a + .065,
+                                a + Math.PI / 4 - .065
+                            );
+
+                            g.stroke();
+
+                            g.globalAlpha = .48;
+                            g.lineWidth = .6;
+
+                            g.beginPath();
+
+                            g.moveTo(
+                                Math.cos(a) * r * .58,
+                                Math.sin(a) * r * .58
+                            );
+
+                            g.lineTo(
+                                Math.cos(a) * r * .68,
+                                Math.sin(a) * r * .68
+                            );
+
+                            g.stroke();
+
+                            g.globalAlpha = .88;
+
+                            g.beginPath();
+
+                            g.arc(
+                                Math.cos(a) * r * .72,
+                                Math.sin(a) * r * .72,
+                                1.25,
+                                0,
+                                TAU
+                            );
+
+                            g.fill();
+                        }
+                    }
+
+                    g.globalAlpha = 1;
+                }
+            );
+        }
+
+        function refreshRingCache() {
+            const key = [
+                Math.round(ringR),
+                DPR.toFixed(2)
+            ].join(":");
+
+            if (
+                key === ringCacheKey &&
+                outerRing &&
+                innerRing
+            ) {
+                return;
+            }
+
+            ringCacheKey = key;
+
+            outerRing = buildRing(ringR, false);
+            innerRing = buildRing(ringR, true);
+        }
+
+        /* ----------------------------------------------------
+           G. 竹叶与落梅矢量原语
+           ---------------------------------------------------- */
+
+        function createLeafSprite() {
+            return createSurface(
+                42,
+                22,
+                2,
+                (g) => {
+                    g.translate(21, 11);
+
+                    g.fillStyle = COLORS.jade;
+
+                    g.beginPath();
+                    g.moveTo(-17, 1);
+
+                    g.quadraticCurveTo(
+                        -4,
+                        -8,
+                        17,
+                        -3
+                    );
+
+                    g.quadraticCurveTo(
+                        6,
+                        6,
+                        -17,
+                        1
+                    );
+
+                    g.closePath();
+                    g.fill();
+
+                    g.strokeStyle =
+                        "rgba(244,242,234,.55)";
+
+                    g.lineWidth = .65;
+
+                    g.beginPath();
+                    g.moveTo(-15, 1);
+
+                    g.quadraticCurveTo(
+                        0,
+                        -1,
+                        14,
+                        -3
+                    );
+
+                    g.stroke();
+                }
+            );
+        }
+
+        function createPetalSprite() {
+            return createSurface(
+                24,
+                24,
+                2,
+                (g) => {
+                    g.translate(12, 12);
+
+                    g.fillStyle = COLORS.paper;
+
+                    g.beginPath();
+
+                    g.moveTo(0, 7);
+
+                    g.bezierCurveTo(
+                        -9,
+                        2,
+                        -8,
+                        -8,
+                        -2,
+                        -6
+                    );
+
+                    g.quadraticCurveTo(
+                        0,
+                        -4,
+                        2,
+                        -6
+                    );
+
+                    g.bezierCurveTo(
+                        8,
+                        -8,
+                        8,
+                        2,
+                        0,
+                        7
+                    );
+
+                    g.fill();
+
+                    g.strokeStyle =
+                        "rgba(229,193,108,.55)";
+
+                    g.lineWidth = .6;
+
+                    g.beginPath();
+                    g.moveTo(0, 6);
+                    g.lineTo(0, -1);
+                    g.stroke();
+                }
+            );
+        }
+
+        const leafSprite = createLeafSprite();
+        const petalSprite = createPetalSprite();
+
+        /* ----------------------------------------------------
+           H. 确定性环境元素数据
+           ---------------------------------------------------- */
+
+        const leaves = generateItems(
+            CONFIG.desktop.leaves,
+            202601,
+            (random) => ({
+                seed: random(),
+                startX: .43 + random() * .65,
+
+                duration: 15 + random() * 18,
+
+                drift: .085 + random() * .19,
+
+                amplitude: 8 + random() * 25,
+                frequency: .14 + random() * .20,
+
+                rotation: random() * TAU,
+                spin: .08 + random() * .20,
+
+                size: 9 + random() * 10,
+
+                alpha: .47 + random() * .53
+            })
+        );
+
+        const petals = generateItems(
+            CONFIG.desktop.petals,
+            202602,
+            (random) => ({
+                seed: random(),
+                startX: .46 + random() * .59,
+
+                duration: 18 + random() * 17,
+
+                drift: .04 + random() * .15,
+
+                amplitude: 7 + random() * 21,
+                frequency: .19 + random() * .19,
+
+                rotation: random() * TAU,
+                spin: .13 + random() * .30,
+
+                size: 5 + random() * 5,
+
+                alpha: .45 + random() * .55
+            })
+        );
+
+        const embers = generateItems(
+            CONFIG.desktop.embers,
+            202603,
+            (random) => ({
+                seed: random(),
+
+                x: .30 + random() * .74,
+
+                duration: 7 + random() * 13,
+
+                drift: 8 + random() * 29,
+
+                amplitude: 4 + random() * 17,
+                frequency: .25 + random() * .55,
+
+                size: .55 + random() * 1.20,
+
+                alpha: .39 + random() * .61,
+
+                phase: random() * TAU,
+
+                hot: random() > .70
+            })
+        );
+
+        const stars = generateItems(
+            CONFIG.desktop.stars,
+            202604,
+            (random) => ({
+                x: .29 + random() * .76,
+                y: .02 + random() * .93,
+
+                size: .45 + random() * 1.22,
+
+                phase: random() * TAU,
+
+                speed: .09 + random() * .20,
+                amplitude: 3 + random() * 12,
+
+                pulse: .28 + random() * .68,
+
+                alpha: .38 + random() * .62,
+
+                white: random() > .73
+            })
+        );
+
+        /*
+           星座拓扑预先生成，不每帧做 O(n²) 全量距离检测。
+        */
+        const constellations = generateItems(
+            CONFIG.desktop.constellations,
+            202605,
+            (random, index) => {
+                const count = 4 + Math.floor(
+                    random() * 3
+                );
+
+                const points = [];
+
+                let x =
+                    .43 + (index % 2) * .29;
+
+                let y =
+                    .15 + Math.floor(index / 2) * .45;
+
+                for (let i = 0; i < count; i++) {
+                    x += .018 + random() * .043;
+
+                    y += (random() - .5) * .105;
+
+                    points.push({
+                        x,
+                        y,
+                        phase: random() * TAU,
+                        size: .8 + random() * .75
+                    });
+                }
+
+                return {
+                    points,
+                    phase: random() * TAU
+                };
+            }
+        );
+
+        /* ----------------------------------------------------
+           I. 主体保护与画布尺寸
+           ---------------------------------------------------- */
+
+        function resize() {
+            const width = lobby.clientWidth;
+            const height = lobby.clientHeight;
+
+            if (width < 2 || height < 2) {
+                return false;
+            }
+
+            const nextDPR = Math.min(
+                CONFIG.maxDPR,
+                window.devicePixelRatio || 1,
+                Math.sqrt(
+                    CONFIG.maxPixels / (width * height)
+                )
+            );
+
+            const nextWidth = Math.max(
+                1,
+                Math.round(width * nextDPR)
+            );
+
+            const nextHeight = Math.max(
+                1,
+                Math.round(height * nextDPR)
+            );
+
+            W = width;
+            H = height;
+            DPR = nextDPR;
+
+            mobile = W <= 760;
+
+            layout = mobile
+                ? CONFIG.mobile
+                : CONFIG.desktop;
+
+            heroX = W * layout.heroX;
+            heroY = H * layout.heroY;
+
+            ringR = Math.max(
+                28,
+                Math.min(W, H) * layout.ringRadius
+            );
+
+            if (
+                canvas.width !== nextWidth ||
+                canvas.height !== nextHeight
+            ) {
+                canvas.width = nextWidth;
+                canvas.height = nextHeight;
+            }
+
+            ctx.setTransform(
+                canvas.width / W,
+                0,
+                0,
+                canvas.height / H,
+                0,
+                0
+            );
+
+            if (biome === "mountain") {
+                refreshRingCache();
+            }
+
+            return true;
+        }
+
+        function protectHero() {
+            if (!heroMask) {
+                return;
+            }
+
+            const halfWidth =
+                W * layout.protectWidth;
+
+            const halfHeight =
+                H * layout.protectHeight;
+
+            ctx.save();
+
+            ctx.globalAlpha = 1;
+            ctx.globalCompositeOperation =
+                "destination-out";
+
+            ctx.drawImage(
+                heroMask,
+                heroX - halfWidth,
+                heroY - halfHeight * .68,
+                halfWidth * 2,
+                halfHeight * 2
+            );
+
+            ctx.restore();
+        }
+
+        function drawSprite(
+            sprite,
+            x,
+            y,
+            width,
+            height,
+            opacity
+        ) {
+            if (!sprite || opacity <= .002) {
+                return;
+            }
+
+            ctx.globalAlpha = clamp(
+                opacity,
+                0,
+                1
+            );
+
+            ctx.drawImage(
+                sprite,
+                x - width / 2,
+                y - height / 2,
+                width,
+                height
+            );
+        }
+
+        /* ----------------------------------------------------
+           J. 青冥仙山：太虚星环
+           ---------------------------------------------------- */
+
+        function renderMountainRing(t) {
+            if (!outerRing || !innerRing) {
+                refreshRingCache();
+            }
+
+            const size = (ringR + 7) * 2;
+
+            /*
+               外环约 5 分钟一周。
+               内环反向运行，避免机械式同速旋转。
+            */
+            const outerAngle =
+                t * TAU / 310;
+
+            const innerAngle =
+                -t * TAU / 218;
+
+            const breathing =
+                .94 + .06 * Math.sin(t * .31);
+
+            if (outerRing) {
+                ctx.save();
+
+                ctx.translate(heroX, heroY);
+                ctx.rotate(outerAngle);
+
+                ctx.globalAlpha =
+                    CONFIG.opacity.ring * breathing;
+
+                ctx.drawImage(
+                    outerRing,
+                    -size / 2,
+                    -size / 2,
+                    size,
+                    size
+                );
+
+                ctx.restore();
+            }
+
+            if (innerRing) {
+                ctx.save();
+
+                ctx.translate(heroX, heroY);
+                ctx.rotate(innerAngle);
+
+                ctx.globalAlpha =
+                    CONFIG.opacity.innerRing *
+                    (.93 + .07 * Math.cos(t * .26));
+
+                ctx.drawImage(
+                    innerRing,
+                    -size / 2,
+                    -size / 2,
+                    size,
+                    size
+                );
+
+                ctx.restore();
+            }
+        }
+
+        function renderMountainMist(t) {
+            const fogAlpha =
+                CONFIG.opacity.fog;
+
+            drawSprite(
+                mountainMist,
+
+                W * .67 +
+                    Math.sin(t * .054) * W * .085,
+
+                H * .66 +
+                    Math.cos(t * .092) * 8,
+
+                W * .82,
+                H * .29,
+
+                fogAlpha * .90
+            );
+
+            drawSprite(
+                jadeMist,
+
+                W * .79 +
+                    Math.cos(t * .041) * W * .09,
+
+                H * .74 +
+                    Math.sin(t * .076) * 9,
+
+                W * .73,
+                H * .33,
+
+                fogAlpha * .61
+            );
+
+            drawSprite(
+                mountainMist,
+
+                W * .54 +
+                    Math.sin(t * .034 + 1.5) *
+                    W * .11,
+
+                H * .38 +
+                    Math.sin(t * .071) * 5,
+
+                W * .49,
+                H * .16,
+
+                fogAlpha * .48
+            );
+        }
+
+        function renderFallingItems(
+            items,
+            count,
+            sprite,
+            t,
+            petal
+        ) {
+            if (!sprite) {
+                return;
+            }
+
+            for (let i = 0; i < count; i++) {
+                const item = items[i];
+
+                const life = fract(
+                    item.seed + t / item.duration
+                );
+
+                const envelope = lifeEnvelope(life);
+
+                const x =
+                    W * (
+                        item.startX -
+                        item.drift * life
+                    ) +
+                    Math.sin(
+                        t * item.frequency +
+                        item.rotation
+                    ) * item.amplitude;
+
+                const y =
+                    H * (-.055 + life * 1.13);
+
+                if (
+                    x < -30 ||
+                    x > W + 30 ||
+                    y < -30 ||
+                    y > H + 30 ||
+                    envelope < .01
+                ) {
+                    continue;
+                }
+
+                const rotation =
+                    item.rotation +
+                    t * item.spin +
+                    .44 * Math.sin(
+                        t * item.frequency * 1.5 +
+                        item.seed * TAU
+                    );
+
+                const fold =
+                    .52 +
+                    .48 * Math.cos(
+                        t * .64 +
+                        item.rotation
+                    );
+
+                const width = item.size;
+
+                const height =
+                    item.size *
+                    (petal ? .95 : .58);
+
+                const alpha =
+                    item.alpha *
+                    envelope *
+                    (
+                        petal
+                            ? CONFIG.opacity.petal
+                            : CONFIG.opacity.leaf
+                    );
+
+                ctx.save();
+
+                ctx.translate(x, y);
+                ctx.rotate(rotation);
+
+                ctx.scale(
+                    1,
+                    .40 + fold * .60
+                );
+
+                ctx.globalAlpha = alpha;
+
+                ctx.drawImage(
+                    sprite,
+                    -width / 2,
+                    -height / 2,
+                    width,
+                    height
+                );
+
+                ctx.restore();
+            }
+        }
+
+        function renderMountain(t) {
+            renderMountainRing(t);
+
+            renderMountainMist(t);
+
+            renderFallingItems(
+                leaves,
+                layout.leaves,
+                leafSprite,
+                t,
+                false
+            );
+
+            renderFallingItems(
+                petals,
+                layout.petals,
+                petalSprite,
+                t,
+                true
+            );
+        }
+
+        /* ----------------------------------------------------
+           K. 赤焰幽冥：烟霞与赤金余烬
+           ---------------------------------------------------- */
+
+        function renderVolcano(t) {
+            const heatAlpha =
+                CONFIG.opacity.heat;
+
+            /*
+               烟霞整体向上缓流，
+               使用低频的椭圆软斑模拟热浪。
+            */
+            drawSprite(
+                volcanicMist,
+
+                W * .69 +
+                    Math.sin(t * .062) * W * .08,
+
+                H * .76 +
+                    Math.cos(t * .12) * 13,
+
+                W * .95,
+                H * .42,
+
+                heatAlpha
+            );
+
+            drawSprite(
+                volcanicMist,
+
+                W * .86 +
+                    Math.cos(t * .046) * W * .07,
+
+                H * .47 +
+                    Math.sin(t * .09) * 10,
+
+                W * .64,
+                H * .33,
+
+                heatAlpha * .75
+            );
+
+            for (let i = 0; i < 3; i++) {
+                const a = i * 2.1;
+
+                const x =
+                    W * (.47 + i * .19) +
+                    Math.sin(t * .11 + a) * 18;
+
+                const y =
+                    H * (.84 - i * .105) +
+                    Math.cos(t * .16 + a) * 9;
+
+                drawSprite(
+                    heatSpot,
+                    x,
+                    y,
+                    W * .29,
+                    H * .25,
+
+                    .075 +
+                        .018 * Math.sin(t * .35 + a)
+                );
+            }
+
+            for (let i = 0; i < layout.embers; i++) {
+                const item = embers[i];
+
+                const life = fract(
+                    item.seed + t / item.duration
+                );
+
+                const envelope = lifeEnvelope(life);
+
+                if (envelope < .01) {
+                    continue;
+                }
+
+                const x =
+                    W * item.x +
+                    item.drift * life +
+                    item.amplitude *
+                    Math.sin(
+                        t * item.frequency +
+                        item.phase
+                    );
+
+                const y =
+                    H * (1.03 - life * 1.08);
+
+                if (
+                    x < -10 ||
+                    x > W + 10 ||
+                    y < -10 ||
+                    y > H + 10
+                ) {
+                    continue;
+                }
+
+                const pulse =
+                    .78 +
+                    .22 * Math.sin(
+                        t * 1.7 +
+                        item.phase
+                    );
+
+                const alpha =
+                    CONFIG.opacity.ember *
+                    item.alpha *
+                    pulse *
+                    envelope;
+
+                if (item.hot) {
+                    drawSprite(
+                        emberSpot,
+                        x,
+                        y,
+                        item.size * 8,
+                        item.size * 8,
+                        alpha * .22
+                    );
+                }
+
+                ctx.save();
+
+                ctx.translate(x, y);
+
+                ctx.rotate(
+                    -.16 +
+                    .28 * Math.sin(
+                        t * .54 + item.phase
+                    )
+                );
+
+                ctx.globalAlpha = alpha;
+
+                ctx.fillStyle = item.hot
+                    ? COLORS.gold
+                    : COLORS.seal;
+
+                ctx.beginPath();
+
+                ctx.ellipse(
+                    0,
+                    0,
+                    item.size * .68,
+                    item.size * 1.42,
+                    0,
+                    0,
+                    TAU
+                );
+
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        /* ----------------------------------------------------
+           L. 雷霆星海：琉璃星尘与微弱星轨
+           ---------------------------------------------------- */
+
+        function renderConstellations(t) {
+            for (
+                let i = 0;
+                i < layout.constellations;
+                i++
+            ) {
+                const group = constellations[i];
+
+                const points = group.points;
+
+                const offsetX =
+                    Math.sin(
+                        t * .044 + group.phase
+                    ) * 12;
+
+                const offsetY =
+                    Math.cos(
+                        t * .055 + group.phase
+                    ) * 9;
+
+                ctx.strokeStyle = COLORS.jade;
+                ctx.lineWidth = .65;
+
+                ctx.globalAlpha =
+                    CONFIG.opacity.link *
+                    (
+                        .82 +
+                        .18 * Math.sin(
+                            t * .21 + group.phase
+                        )
+                    );
+
+                ctx.beginPath();
+
+                for (let j = 0; j < points.length; j++) {
+                    const point = points[j];
+
+                    const x =
+                        point.x * W +
+                        offsetX +
+                        Math.sin(
+                            t * .15 + point.phase
+                        ) * 3;
+
+                    const y =
+                        point.y * H +
+                        offsetY +
+                        Math.cos(
+                            t * .18 + point.phase
+                        ) * 3;
+
+                    if (j === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+
+                ctx.stroke();
+
+                ctx.fillStyle = COLORS.paper;
+
+                for (let j = 0; j < points.length; j++) {
+                    const point = points[j];
+
+                    const x =
+                        point.x * W +
+                        offsetX +
+                        Math.sin(
+                            t * .15 + point.phase
+                        ) * 3;
+
+                    const y =
+                        point.y * H +
+                        offsetY +
+                        Math.cos(
+                            t * .18 + point.phase
+                        ) * 3;
+
+                    ctx.globalAlpha =
+                        .32 +
+                        .12 * Math.sin(
+                            t * .52 + point.phase
+                        );
+
+                    ctx.beginPath();
+
+                    ctx.arc(
+                        x,
+                        y,
+                        point.size,
+                        0,
+                        TAU
+                    );
+
+                    ctx.fill();
+                }
+            }
+        }
+
+        function renderStar(t) {
+            drawSprite(
+                jadeMist,
+
+                W * .66 +
+                    Math.sin(t * .046) * W * .08,
+
+                H * .35 +
+                    Math.cos(t * .072) * 9,
+
+                W * .82,
+                H * .43,
+
+                .095
+            );
+
+            renderConstellations(t);
+
+            for (let i = 0; i < layout.stars; i++) {
+                const item = stars[i];
+
+                const angle =
+                    item.phase + t * item.speed;
+
+                const x =
+                    item.x * W +
+                    Math.cos(angle) *
+                    item.amplitude;
+
+                const y =
+                    item.y * H +
+                    Math.sin(angle * .77) *
+                    item.amplitude;
+
+                if (
+                    x < -6 ||
+                    x > W + 6 ||
+                    y < -6 ||
+                    y > H + 6
+                ) {
+                    continue;
+                }
+
+                const brightness =
+                    .60 +
+                    .40 * Math.sin(
+                        t * item.pulse +
+                        item.phase
+                    );
+
+                const alpha =
+                    CONFIG.opacity.star *
+                    item.alpha *
+                    brightness;
+
+                const radius =
+                    item.size *
+                    (.84 + brightness * .16);
+
+                ctx.globalAlpha = alpha;
+
+                ctx.fillStyle = item.white
+                    ? COLORS.paper
+                    : COLORS.jade;
+
+                ctx.beginPath();
+
+                ctx.arc(
+                    x,
+                    y,
+                    radius,
+                    0,
+                    TAU
+                );
+
+                ctx.fill();
+
+                /*
+                   少量较大的星点拥有细微四芒结构。
+                   不使用发光滤镜。
+                */
+                if (
+                    item.size > 1.35 &&
+                    brightness > .66
+                ) {
+                    ctx.globalAlpha = alpha * .57;
+
+                    ctx.strokeStyle = COLORS.paper;
+                    ctx.lineWidth = .55;
+
+                    ctx.beginPath();
+
+                    ctx.moveTo(
+                        x - radius * 2.5,
+                        y
+                    );
+
+                    ctx.lineTo(
+                        x + radius * 2.5,
+                        y
+                    );
+
+                    ctx.moveTo(
+                        x,
+                        y - radius * 2.5
+                    );
+
+                    ctx.lineTo(
+                        x,
+                        y + radius * 2.5
+                    );
+
+                    ctx.stroke();
+                }
+            }
+        }
+
+        /* ----------------------------------------------------
+           M. 统一渲染入口
+           ---------------------------------------------------- */
+
+        function renderAt(t) {
+            ctx.globalAlpha = 1;
+            ctx.globalCompositeOperation =
+                "source-over";
+
+            ctx.clearRect(0, 0, W, H);
+
+            switch (biome) {
+                case "volcano":
+                    renderVolcano(t);
+                    break;
+
+                case "star":
+                    renderStar(t);
+                    break;
+
+                case "mountain":
+                default:
+                    renderMountain(t);
+                    break;
+            }
+
+            /*
+               刻意放在全部氛围绘制之后。
+               同时保护剑仙面部、身体和主体轮廓。
+            */
+            protectHero();
+
+            ctx.globalAlpha = 1;
+            ctx.globalCompositeOperation =
+                "source-over";
+
+            renderedFrames++;
+        }
+
+        /* ----------------------------------------------------
+           N. 生命周期与零后台 RAF 调度
+           ---------------------------------------------------- */
+
+        function canRun() {
+            if (
+                destroyed ||
+                document.hidden ||
+                MOTION_QUERY.matches ||
+                readPhase() !== "lobby" ||
+                !lobby.isConnected ||
+                lobby.hidden ||
+                lobby.getAttribute("aria-hidden") === "true"
+            ) {
+                return false;
+            }
+
+            if (lobby.getClientRects().length === 0) {
+                return false;
+            }
+
+            const style = getComputedStyle(lobby);
+
+            if (
+                style.display === "none" ||
+                style.visibility === "hidden"
+            ) {
+                return false;
+            }
+
+            return true;
+        }
+
+        function syncBiome() {
+            if (!running || destroyed) {
+                return;
+            }
+
+            const nextBiome = readBiome();
+
+            if (nextBiome === biome) {
+                return;
+            }
+
+            biome = nextBiome;
+
+            if (biome === "mountain") {
+                refreshRingCache();
+            }
+
+            renderAt(
+                elapsed +
+                Math.max(
+                    0,
+                    performance.now() - startedAt
+                ) / 1000
+            );
+        }
+
+        function frame(now) {
+            rafId = 0;
+
+            if (!running || destroyed) {
+                return;
+            }
+
+            /*
+               每帧只核对轻量状态。
+               不在 RAF 内执行 getComputedStyle 或读取布局尺寸。
+            */
+            if (
+                document.hidden ||
+                MOTION_QUERY.matches ||
+                readPhase() !== "lobby"
+            ) {
+                stop();
+                return;
+            }
+
+            /*
+               将绘制频率封顶在 60fps。
+               在 120Hz / 144Hz 屏幕避免无效双倍绘制。
+            */
+            if (now + .45 >= nextFrameAt) {
+                const time =
+                    elapsed +
+                    Math.max(0, now - startedAt) / 1000;
+
+                renderAt(time);
+
+                nextFrameAt += FRAME_MS;
+
+                /*
+                   浏览器掉帧时不补绘过去的所有帧。
+                   仍然使用真实时间推进状态。
+                */
+                if (nextFrameAt < now - FRAME_MS) {
+                    nextFrameAt =
+                        now + FRAME_MS;
+                }
+            }
+
+            if (running) {
+                rafId = requestAnimationFrame(frame);
+            }
+        }
+
+        function onResize() {
+            if (!running || destroyed) {
+                return;
+            }
+
+            if (!resize()) {
+                stop();
+                return;
+            }
+
+            renderAt(
+                elapsed +
+                Math.max(
+                    0,
+                    performance.now() - startedAt
+                ) / 1000
+            );
+        }
+
+        function observeCards() {
+            if (!cardObserver) {
+                return;
+            }
+
+            cardObserver.observe(
+                shell || lobby,
+                {
+                    subtree: true,
+                    childList: true,
+
+                    attributes: true,
+
+                    attributeFilter: [
+                        "class",
+                        "aria-selected",
+                        "aria-pressed",
+                        "data-active",
+                        "data-biome",
+                        "data-id",
+                        "data-key",
+                        "data-value"
+                    ]
+                }
+            );
+        }
+
+        function start() {
+            if (
+                running ||
+                destroyed ||
+                !canRun()
+            ) {
+                return;
+            }
+
+            biome = readBiome();
+
+            if (!resize()) {
+                return;
+            }
+
+            running = true;
+            canvas.hidden = false;
+
+            startedAt = performance.now();
+            nextFrameAt = startedAt + FRAME_MS;
+
+            if (resizeObserver) {
+                resizeObserver.observe(lobby);
+            }
+
+            window.addEventListener(
+                "resize",
+                onResize,
+                { passive: true }
+            );
+
+            observeCards();
+
+            /*
+               立即绘制第一帧。
+               不等待下一次浏览器 RAF。
+            */
+            renderAt(elapsed);
+
+            rafId = requestAnimationFrame(frame);
+        }
+
+        function stop() {
+            if (running) {
+                elapsed += Math.max(
+                    0,
+                    performance.now() - startedAt
+                ) / 1000;
+            }
+
+            running = false;
+
+            if (rafId) {
+                cancelAnimationFrame(rafId);
+                rafId = 0;
+            }
+
+            if (resizeObserver) {
+                resizeObserver.disconnect();
+            }
+
+            if (cardObserver) {
+                cardObserver.disconnect();
+            }
+
+            window.removeEventListener(
+                "resize",
+                onResize
+            );
+
+            if (!canvas.hidden) {
+                canvas.hidden = true;
+
+                ctx.clearRect(0, 0, W, H);
+            }
+        }
+
+        function refresh() {
+            if (destroyed) {
+                return;
+            }
+
+            if (!canRun()) {
+                stop();
+                return;
+            }
+
+            if (!running) {
+                start();
+            } else {
+                syncBiome();
+            }
+        }
+
+        /* ----------------------------------------------------
+           O. 观察器：只监听必要的状态变化
+           ---------------------------------------------------- */
+
+        if ("ResizeObserver" in window) {
+            resizeObserver =
+                new ResizeObserver(() => {
+                    if (!running) {
+                        return;
+                    }
+
+                    const w = lobby.clientWidth;
+                    const h = lobby.clientHeight;
+
+                    if (w !== W || h !== H) {
+                        onResize();
+                    }
+                });
+        }
+
+        if ("MutationObserver" in window) {
+            /*
+               仅在大厅运行时观察秘境卡状态。
+               战斗时整个观察器断开。
+            */
+            cardObserver =
+                new MutationObserver(records => {
+                    if (!running) {
+                        return;
+                    }
+
+                    for (const record of records) {
+                        if (
+                            record.type === "attributes" &&
+                            record.target instanceof Element &&
+                            record.target.matches(
+                                ".ql-biome-card"
+                            )
+                        ) {
+                            syncBiome();
+                            return;
+                        }
+
+                        if (
+                            record.type === "childList"
+                        ) {
+                            const changed = [
+                                ...record.addedNodes,
+                                ...record.removedNodes
+                            ].some(node => {
+                                if (
+                                    !(node instanceof Element)
+                                ) {
+                                    return false;
+                                }
+
+                                return (
+                                    node.matches(
+                                        ".ql-biome-card"
+                                    ) ||
+                                    node.querySelector(
+                                        ".ql-biome-card"
+                                    ) !== null
+                                );
+                            });
+
+                            if (changed) {
+                                syncBiome();
+                                return;
+                            }
+                        }
+                    }
+                });
+
+            /*
+               这个轻量观察器只监视大厅自身的显示状态。
+               不观察战斗 HUD、不观察战斗 Canvas、不遍历业务 DOM。
+               在战斗期间没有持续执行的定时器或 RAF。
+            */
+            lobbyObserver =
+                new MutationObserver(() => {
+                    refresh();
+                });
+
+            lobbyObserver.observe(lobby, {
+                attributes: true,
+
+                attributeFilter: [
+                    "class",
+                    "style",
+                    "hidden",
+                    "aria-hidden",
+                    "data-biome"
+                ]
+            });
+        }
+
+        function onPageHide() {
+            stop();
+        }
+
+        function onPageShow() {
+            refresh();
+        }
+
+        function onVisibilityChange() {
+            refresh();
+        }
+
+        function onMotionPreferenceChange() {
+            refresh();
+        }
+
+        document.addEventListener(
+            "visibilitychange",
+            onVisibilityChange
+        );
+
+        window.addEventListener(
+            "pagehide",
+            onPageHide
+        );
+
+        window.addEventListener(
+            "pageshow",
+            onPageShow
+        );
+
+        /*
+           供原游戏在 phase 变化之后主动通知。
+           不需要轮询，也不需要覆盖现有函数。
+        */
+        document.addEventListener(
+            "stepcanvas:phasechange",
+            refresh
+        );
+
+        document.addEventListener(
+            "stepcanvas:biomechange",
+            syncBiome
+        );
+
+        if (
+            typeof MOTION_QUERY.addEventListener ===
+            "function"
+        ) {
+            MOTION_QUERY.addEventListener(
+                "change",
+                onMotionPreferenceChange
+            );
+        } else {
+            MOTION_QUERY.addListener(
+                onMotionPreferenceChange
+            );
+        }
+
+        /* ----------------------------------------------------
+           P. 公共接口与可靠销毁
+           ---------------------------------------------------- */
+
+        function destroy() {
+            if (destroyed) {
+                return;
+            }
+
+            stop();
+
+            destroyed = true;
+
+            if (resizeObserver) {
+                resizeObserver.disconnect();
+            }
+
+            if (cardObserver) {
+                cardObserver.disconnect();
+            }
+
+            if (lobbyObserver) {
+                lobbyObserver.disconnect();
+            }
+
+            document.removeEventListener(
+                "visibilitychange",
+                onVisibilityChange
+            );
+
+            document.removeEventListener(
+                "stepcanvas:phasechange",
+                refresh
+            );
+
+            document.removeEventListener(
+                "stepcanvas:biomechange",
+                syncBiome
+            );
+
+            window.removeEventListener(
+                "pagehide",
+                onPageHide
+            );
+
+            window.removeEventListener(
+                "pageshow",
+                onPageShow
+            );
+
+            window.removeEventListener(
+                "resize",
+                onResize
+            );
+
+            if (
+                typeof MOTION_QUERY.removeEventListener ===
+                "function"
+            ) {
+                MOTION_QUERY.removeEventListener(
+                    "change",
+                    onMotionPreferenceChange
+                );
+            } else {
+                MOTION_QUERY.removeListener(
+                    onMotionPreferenceChange
+                );
+            }
+
+            canvas.remove();
+
+            if (
+                patchedPosition &&
+                lobby.style.position === "relative"
+            ) {
+                lobby.style.position =
+                    originalInlinePosition;
+            }
+
+            outerRing = null;
+            innerRing = null;
+
+            if (
+                window[API_KEY] &&
+                window[API_KEY].destroy === destroy
+            ) {
+                delete window[API_KEY];
+            }
+        }
+
+        window[API_KEY] = Object.freeze({
+            refresh,
+            syncBiome,
+            destroy,
+
+            getState() {
+                return {
+                    phase: readPhase(),
+
+                    biome,
+
+                    running,
+                    destroyed,
+
+                    reducedMotion: MOTION_QUERY.matches,
+                    documentHidden: document.hidden,
+
+                    rafPending: rafId !== 0,
+
+                    cssWidth: W,
+                    cssHeight: H,
+
+                    pixelWidth: canvas.width,
+                    pixelHeight: canvas.height,
+
+                    dpr: Number(DPR.toFixed(3)),
+
+                    pixels:
+                        canvas.width * canvas.height,
+
+                    renderedFrames,
+
+                    heroX: Number(heroX.toFixed(1)),
+                    heroY: Number(heroY.toFixed(1)),
+
+                    ringRadius:
+                        Number(ringR.toFixed(1))
+                };
+            }
+        });
+
+        refresh();
+    }
+
+    /*
+       兼容脚本被放在 head 或 body 末尾两种形式。
+    */
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            boot,
+            { once: true }
+        );
+    } else {
+        boot();
+    }
+})();
 </script>
 </body>
 </html>
