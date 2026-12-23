@@ -392,15 +392,7 @@
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.restore();
-
-    ctx.font = '800 11px "PingFang SC", sans-serif';
-    ctx.textAlign = 'center';
-    const tag = '◆ 破势易伤 +35%';
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(5, 16, 20, 0.92)';
-    ctx.strokeText(tag, 0, 25);
-    ctx.fillStyle = '#86efac';
-    ctx.fillText(tag, 0, 25);
+    // 顶部倒计时标签由主循环统一绘制，此处仅保留旋转破势玉环避免双标签重影
     ctx.restore();
   }
 
@@ -542,10 +534,10 @@
       ctx.restore();
     }
 
-    // 受击高对比暖白闪光反馈，刀刀入肉清晰可见
-    if (enemy.hit > 0.18 && enemyAtlas.hit) {
+    // 克制暖白受击闪光反馈，既保留刀刀入肉质感又不洗白手绘墨线细节
+    if (enemy.hit > 0.22 && enemyAtlas.hit) {
       ctx.save();
-      ctx.globalAlpha = Math.min(0.68, enemy.hit * 0.76);
+      ctx.globalAlpha = Math.min(0.34, enemy.hit * 0.42);
       drawTileSource(ctx, enemyAtlas.hit, role, row, sz, enemy.x, anchor + bob, flip, recoil, sx, sy);
       ctx.restore();
     }

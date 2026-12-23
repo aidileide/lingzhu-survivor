@@ -944,12 +944,12 @@
       });
     }
     pts.push({ x: a.x2, y: a.y2 });
-    ctx.strokeStyle = a.evo ? '#c084fc' : '#38bdf8';
-    ctx.lineWidth = 7.5 * a.life; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = a.evo ? '#e5c16c' : '#52d1a2';
+    ctx.lineWidth = 7.2 * a.life; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath(); pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)); ctx.stroke();
-    ctx.strokeStyle = '#fef9c3'; ctx.lineWidth = 2.8 * a.life; ctx.stroke();
+    ctx.strokeStyle = '#f8f5ea'; ctx.lineWidth = 2.6 * a.life; ctx.stroke();
     if (pts.length > 4) {
-      ctx.strokeStyle = a.evo ? '#e9d5ff' : '#bae6fd'; ctx.lineWidth = 1.5;
+      ctx.strokeStyle = a.evo ? '#f8e3a6' : '#a8e6cf'; ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(pts[3].x, pts[3].y); ctx.lineTo(pts[3].x + 24, pts[3].y + 28);
       ctx.moveTo(pts[4].x, pts[4].y); ctx.lineTo(pts[4].x - 22, pts[4].y + 26);
@@ -1309,34 +1309,34 @@
   }
 
   function drawMinimap(ctx, viewW, viewH, player, obstacles, mapZones, enemies, chests, biomeId, portal, stuckSwords) {
-    const mw = 132, mh = Math.round(mw * (WORLD_H / WORLD_W));
-    const headH = 16;
-    const mx = viewW - mw - 12, my = viewH - mh - 52;
+    const mw = 152, mh = Math.round(mw * (WORLD_H / WORLD_W));
+    const headH = 18;
+    const mx = viewW - mw - 12, my = viewH - mh - 48;
     const sx = mw / WORLD_W, sy = mh / WORLD_H;
-    const borderCol = biomeId === 'volcano' ? 'rgba(251, 146, 60, 0.58)' : (biomeId === 'star' ? 'rgba(125, 211, 252, 0.58)' : 'rgba(94, 234, 212, 0.54)');
+    const borderCol = biomeId === 'volcano' ? 'rgba(229, 155, 86, 0.54)' : (biomeId === 'star' ? 'rgba(134, 198, 224, 0.54)' : 'rgba(229, 193, 108, 0.48)');
     const mapTitle = biomeId === 'volcano' ? '赤焰罗盘' : (biomeId === 'star' ? '星海罗盘' : '青冥罗盘');
 
     ctx.save();
-    // 顶部罗盘铭牌与图例栏
-    ctx.fillStyle = 'rgba(7, 17, 24, 0.86)';
+    // 顶部罗盘铭牌与图例栏（充足留白避免右缘裁字）
+    ctx.fillStyle = 'rgba(7, 17, 20, 0.88)';
     ctx.strokeStyle = borderCol;
     ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.roundRect(mx, my - headH, mw, mh + headH, 8); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+    ctx.beginPath(); ctx.roundRect(mx, my - headH, mw, mh + headH, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(229, 193, 108, 0.08)';
     ctx.fillRect(mx + 1, my - headH + 1, mw - 2, headH - 1);
-    ctx.font = '800 9.5px "PingFang SC", sans-serif';
-    ctx.fillStyle = '#d9f2e6';
+    ctx.font = '700 9.5px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = '#f4f2ea';
     ctx.textAlign = 'left';
-    ctx.fillText(mapTitle, mx + 6, my - 4.5);
-    // 图例微标：灵脉 / 妖将
-    ctx.fillStyle = '#34d399';
-    ctx.beginPath(); ctx.arc(mx + mw - 48, my - 7.5, 2.3, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#9ec4b6';
-    ctx.fillText('机关', mx + mw - 43, my - 4.5);
-    ctx.fillStyle = '#fde047';
-    ctx.beginPath(); ctx.arc(mx + mw - 20, my - 7.5, 2.3, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fde68a';
-    ctx.fillText('精', mx + mw - 15, my - 4.5);
+    ctx.fillText(mapTitle, mx + 7, my - 5.5);
+    // 图例微标：机关 / 精英（完整显示不截断）
+    ctx.fillStyle = '#52d1a2';
+    ctx.beginPath(); ctx.arc(mx + mw - 62, my - 8.5, 2.3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#b4cdc4';
+    ctx.fillText('机关', mx + mw - 57, my - 5.5);
+    ctx.fillStyle = '#e5c16c';
+    ctx.beginPath(); ctx.arc(mx + mw - 30, my - 8.5, 2.3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f8e3a6';
+    ctx.fillText('精英', mx + mw - 25, my - 5.5);
 
     // 摄像机当前视野框
     if (player) {
